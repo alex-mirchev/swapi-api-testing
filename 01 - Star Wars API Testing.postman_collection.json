@@ -1,0 +1,3834 @@
+{
+  "info": {
+    "_postman_id": "a07bf1dc-82a5-497c-8f44-e183b1018214",
+    "name": "01 - Star Wars API Testing",
+    "description": "# **Star Wars API - Functional Testing**\n\n## Project Overview\n\nThis project demonstrates my approach to REST API testing using Postman. It focuses on functional correctness, data integrity, response structure and error handling across the Star Wars API (SWAPI).\n\nTesting Objectives  \nVerify API availability and functionality.  \nValidate HTTP status codes and response headers.  \nVerify response data accuracy and consistency.  \nValidate JSON schemas and data types.  \nEvaluate error handling for invalid inputs.  \nVerify relationships between API resources.  \nImplement automated assertions using JavaScript.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60848573"
+  },
+  "item": [
+    {
+      "name": "1. Smoke test",
+      "item": [
+        {
+          "name": "ST-01 - Verify API Availability",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 1. Validate HTTP status code",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// 2. Validate response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Validate response body is not empty",
+                  "pm.test(\"Response body is not empty\", function () {",
+                  "    pm.expect(pm.response.text().trim()).to.not.be.empty;",
+                  "});",
+                  "",
+                  "// 4. Validate JSON format",
+                  "pm.test(\"Response is valid JSON\", function () {",
+                  "    pm.response.json();",
+                  "});",
+                  "",
+                  "// 5. Validate Content-Type header",
+                  "pm.test(\"Content-Type is application/json\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\"))",
+                  "        .to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "",
+                  "// 6. Validate resource count",
+                  "pm.test(\"Exactly 6 resources are returned\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(Object.keys(data)).to.have.lengthOf(6);",
+                  "});",
+                  "",
+                  "// 7. Validate resource names",
+                  "pm.test(\"All expected resources are present\", function () {",
+                  "    const data = pm.response.json();",
+                  "",
+                  "    pm.expect(data).to.include.all.keys(",
+                  "        \"films\", \"people\", \"planets\",",
+                  "        \"species\", \"vehicles\", \"starships\"",
+                  "    );",
+                  "});",
+                  "",
+                  "// 8. Validate resource URLs",
+                  "pm.test(\"All resource URLs are correct\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "",
+                  "    Object.keys(data).forEach(function (resource) {",
+                  "        pm.expect(data[resource]).to.eql(",
+                  "            `${baseUrl}/${resource}`",
+                  "        );",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            },
+            "description": "ST-01 - Verify API Availability\n\nObjective:  \nVerify that the Star Wars API root endpoint is accessible and returns all documented resource endpoints.\n\nTest Type: Smoke Testing  \nPriority: High  \nMethod: GET  \nEndpoint: {{baseUrl}}  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n\nExecution Steps:\n\n1. Send a GET request to {{baseUrl}}.\n    \n2. Verify the HTTP status code.\n    \n3. Validate the response headers.\n    \n4. Validate the response body and resource URLs.\n    \n5. Check the response time.\n    \n\nExpected Results:\n\n- HTTP status code is 200 OK.\n    \n- Response body is not empty.\n    \n- Response is valid JSON.\n    \n- Content-Type header contains application/json.\n    \n- All six documented resources are present: films, people, planets, species, starships and vehicles.\n    \n- Each resource URL matches its corresponding endpoint.\n    \n- Response time is below 2000 ms (project-defined benchmark).\n    \n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)"
+          },
+          "response": [
+            {
+              "name": "ST-01 - Verify API Availability",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ]
+                }
+              },
+              "status": "",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": ":status",
+                  "value": "200"
+                },
+                {
+                  "key": "date",
+                  "value": "Sat, 12 Dec 2026 22:49:50 GMT"
+                },
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "content-length",
+                  "value": "279"
+                },
+                {
+                  "key": "accept-ranges",
+                  "value": "bytes"
+                },
+                {
+                  "key": "access-control-allow-headers",
+                  "value": "Content-Type"
+                },
+                {
+                  "key": "access-control-allow-methods",
+                  "value": "GET, OPTIONS"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "cache-control",
+                  "value": "public, max-age=0, must-revalidate, no-store"
+                },
+                {
+                  "key": "cache-status",
+                  "value": "\"Netlify Edge\"; fwd=miss; fwd-status=200; stored"
+                },
+                {
+                  "key": "etag",
+                  "value": "\"c1074317587ab33f1a099355a6403e6a-ssl\""
+                },
+                {
+                  "key": "server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "strict-transport-security",
+                  "value": "max-age=31536000"
+                },
+                {
+                  "key": "x-nf-request-id",
+                  "value": "01M8JSVPXMR6X0PN6FMCR8AAZY"
+                },
+                {
+                  "key": "nel",
+                  "value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+                },
+                {
+                  "key": "age",
+                  "value": "1188358"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "HIT"
+                },
+                {
+                  "key": "report-to",
+                  "value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=eHTbuFz2R7JJ9yhZRqMT6WNyAy4BsiSeErFUoF0HA1x7LpCI5RfMFFMHUU5gMN1GsggvUlF46mycLNzgFFHoGT3hIGyIC28eS78Plq3Cfet10mkybIJRIAe2%2FwQT\"}]}"
+                },
+                {
+                  "key": "cf-ray",
+                  "value": "a69048da1f7b25bc-WAW"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"films\": \"https://swapi.info/api/films\",\n  \"people\": \"https://swapi.info/api/people\",\n  \"planets\": \"https://swapi.info/api/planets\",\n  \"species\": \"https://swapi.info/api/species\",\n  \"vehicles\": \"https://swapi.info/api/vehicles\",\n  \"starships\": \"https://swapi.info/api/starships\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 - People",
+      "item": [
+        {
+          "name": "TC-01 - Get Person by Valid ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-01 - Get Person by Valid ID",
+                  "",
+                  "// 1. Validate HTTP status code",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// 2. Validate response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Validate Content-Type header",
+                  "pm.test(\"Content-Type is application/json\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\"))",
+                  "        .to.match(/^application\\/json\\b/i);",
+                  "});",
+                  "",
+                  "// 4. Validate JSON format",
+                  "pm.test(\"Response is valid JSON\", function () {",
+                  "    pm.response.json();",
+                  "});",
+                  "",
+                  "// 5. Validate character name",
+                  "pm.test(\"Character name is Luke Skywalker\", function () {",
+                  "    pm.expect(pm.response.json().name).to.eql(\"Luke Skywalker\");",
+                  "});",
+                  "",
+                  "// 6. Validate height and data type",
+                  "pm.test(\"Height is 172 cm\", function () {",
+                  "    pm.expect(pm.response.json().height).to.eql(\"172\");",
+                  "});",
+                  "",
+                  "// 7. Validate mass and data type",
+                  "pm.test(\"Mass is 77 kg\", function () {",
+                  "    pm.expect(pm.response.json().mass).to.eql(\"77\");",
+                  "});",
+                  "",
+                  "// 8. Validate gender",
+                  "pm.test(\"Gender is male\", function () {",
+                  "    pm.expect(pm.response.json().gender).to.eql(\"male\");",
+                  "});",
+                  "",
+                  "// 9. Validate homeworld URL",
+                  "pm.test(\"Homeworld URL is correct\", function () {",
+                  "    const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "    pm.expect(pm.response.json().homeworld)",
+                  "        .to.eql(`${baseUrl}/planets/1`);",
+                  "});",
+                  "",
+                  "// 10. Validate person URL",
+                  "pm.test(\"Person URL matches requested ID\", function () {",
+                  "    const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "    const id = pm.collectionVariables.get(\"validPersonId\");",
+                  "    pm.expect(pm.response.json().url)",
+                  "        .to.eql(`${baseUrl}/people/${id}`);",
+                  "});",
+                  "",
+                  "// 11. Validate films array",
+                  "pm.test(\"Films is a non-empty array\", function () {",
+                  "    pm.expect(pm.response.json().films)",
+                  "        .to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "// 12. Validate species array",
+                  "pm.test(\"Species is an array\", function () {",
+                  "    pm.expect(pm.response.json().species).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "// 13. Validate vehicles array",
+                  "pm.test(\"Vehicles is an array\", function () {",
+                  "    pm.expect(pm.response.json().vehicles).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "// 14. Validate starships array",
+                  "pm.test(\"Starships is an array\", function () {",
+                  "    pm.expect(pm.response.json().starships).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "// 15. Validate required fields",
+                  "pm.test(\"All expected fields are present\", function () {",
+                  "    const data = pm.response.json();",
+                  "",
+                  "    pm.expect(data).to.include.all.keys(",
+                  "        \"name\",",
+                  "        \"height\",",
+                  "        \"mass\",",
+                  "        \"hair_color\",",
+                  "        \"skin_color\",",
+                  "        \"eye_color\",",
+                  "        \"birth_year\",",
+                  "        \"gender\",",
+                  "        \"homeworld\",",
+                  "        \"films\",",
+                  "        \"species\",",
+                  "        \"vehicles\",",
+                  "        \"starships\",",
+                  "        \"created\",",
+                  "        \"edited\",",
+                  "        \"url\"",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/people/{{validPersonId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "people",
+                "{{validPersonId}}"
+              ]
+            },
+            "description": "TC-01 - Get Person by Valid ID\n\nObjective:  \nVerify that the API returns the correct person  \nwhen a valid existing ID is provided.\n\nTest Type: Positive Functional Testing  \nPriority: High  \nMethod: GET  \nEndpoint: {{baseUrl}}/people/{{validPersonId}}  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n- The validPersonId variable is set to 1.\n    \n\nExecution Steps:\n\n1. Send a GET request with a valid person ID.\n    \n2. Verify the HTTP status code.\n    \n3. Validate response headers and body.\n    \n4. Verify the returned character data.\n    \n5. Validate the response time.\n    \n\nExpected Results:\n\n- HTTP status code is 200 OK.\n    \n- Response is valid JSON.\n    \n- Content-Type is application/json.\n    \n- Character name is Luke Skywalker.\n    \n- Height is 172.\n    \n- Mass is 77.\n    \n- Gender is male.\n    \n- Homeworld is Tatooine (planet ID 1).\n    \n- Response time is below 2000 ms.\n    \n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-02 - Get Person by Nonexistent ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-02 - Get Person by Nonexistent ID",
+                  "",
+                  "// 1. Validate HTTP status code",
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "// 2. Validate response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Validate that no person resource is returned",
+                  "pm.test(\"No valid person resource is returned\", function () {",
+                  "    let data;",
+                  "",
+                  "    try {",
+                  "        data = pm.response.json();",
+                  "    } catch (error) {",
+                  "        data = null;",
+                  "    }",
+                  "",
+                  "    if (data && typeof data === \"object\") {",
+                  "        pm.expect(data).to.not.have.property(\"homeworld\");",
+                  "        pm.expect(data).to.not.have.property(\"birth_year\");",
+                  "    } else {",
+                  "        pm.expect(pm.response.text())",
+                  "            .to.match(/404|not found|could not be found/i);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/people/{{nonexistentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "people",
+                "{{nonexistentId}}"
+              ]
+            },
+            "description": "TC-02 - Get Person by Nonexistent ID\n\nObjective:  \nVerify that the API correctly handles a request  \nfor a person with a nonexistent ID.\n\nTest Type: Negative Functional Testing  \nPriority: High  \nMethod: GET  \nEndpoint: {{baseUrl}}/people/{{nonexistentId}}  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n- The nonexistentId variable is set to 999999.\n    \n\nExecution Steps:\n\n1. Send a GET request with a nonexistent ID.\n    \n2. Verify the HTTP status code.\n    \n3. Examine the response body.\n    \n4. Verify the error handling.\n    \n5. Check the response time.\n    \n\nExpected Results:\n\n- HTTP status code is 404 Not Found.\n    \n- No valid person resource is returned.\n    \n- Response time is below 2000 ms.\n    \n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)\n\nNote:  \nHTTP 404 is the proposed expected behavior,  \nas the documentation does not explicitly define  \nthe error response for nonexistent IDs.  \n\n**Observation:  \n**The API returns an HTML error page instead of a  \nstructured JSON error response for nonexistent  \nperson IDs.\n\nClassification: Improvement opportunity\n\nRecommendation:  \nReturn a consistent JSON error response containing  \nan HTTP status code and a meaningful error message."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-03 - Get All People",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-03 - Get All People",
+                  "",
+                  "// 1. Validate HTTP status",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// 2. Validate response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Validate Content-Type",
+                  "pm.test(\"Content-Type is application/json\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\"))",
+                  "        .to.match(/^application\\/json\\s*(;|$)/i);",
+                  "});",
+                  "",
+                  "// 4. Validate JSON format",
+                  "pm.test(\"Response is valid JSON\", function () {",
+                  "    pm.response.json();",
+                  "});",
+                  "",
+                  "const people = pm.response.json();",
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "",
+                  "// 5. Validate response structure",
+                  "pm.test(\"Response is a non-empty array\", function () {",
+                  "    pm.expect(people).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "// 6. Validate required fields",
+                  "pm.test(\"All people contain required fields\", function () {",
+                  "    people.forEach((person, index) => {",
+                  "        pm.expect(person, `Record ${index}`).to.include.all.keys(",
+                  "            \"name\", \"height\", \"mass\", \"hair_color\",",
+                  "            \"skin_color\", \"eye_color\", \"birth_year\",",
+                  "            \"gender\", \"homeworld\", \"films\", \"species\",",
+                  "            \"vehicles\", \"starships\", \"created\",",
+                  "            \"edited\", \"url\"",
+                  "        );",
+                  "    });",
+                  "});",
+                  "",
+                  "// 7. Validate character names",
+                  "pm.test(\"All people have non-empty names\", function () {",
+                  "    people.forEach(person => {",
+                  "        pm.expect(person.name).to.be.a(\"string\");",
+                  "        pm.expect(person.name.trim()).to.not.be.empty;",
+                  "    });",
+                  "});",
+                  "",
+                  "// 8. Validate height and mass",
+                  "pm.test(\"Height and mass are strings\", function () {",
+                  "    people.forEach(person => {",
+                  "        pm.expect(person.height, person.name).to.be.a(\"string\");",
+                  "        pm.expect(person.mass, person.name).to.be.a(\"string\");",
+                  "    });",
+                  "});",
+                  "",
+                  "// 9. Validate relationship arrays",
+                  "pm.test(\"All relationship arrays have correct data types\", function () {",
+                  "    people.forEach(person => {",
+                  "        [\"films\", \"species\", \"vehicles\", \"starships\"]",
+                  "            .forEach(field => {",
+                  "                pm.expect(person[field],",
+                  "                    `${person.name} - ${field}`)",
+                  "                    .to.be.an(\"array\");",
+                  "            });",
+                  "    });",
+                  "});",
+                  "",
+                  "// 10. Validate person URLs",
+                  "pm.test(\"All person URLs have a valid format\", function () {",
+                  "    people.forEach(person => {",
+                  "        const prefix = `${baseUrl}/people/`;",
+                  "",
+                  "        pm.expect(person.url, person.name).to.be.a(\"string\");",
+                  "        pm.expect(person.url.startsWith(prefix), person.name)",
+                  "            .to.be.true;",
+                  "        pm.expect(person.url.slice(prefix.length), person.name)",
+                  "            .to.match(/^[1-9]\\d*$/);",
+                  "    });",
+                  "});",
+                  "",
+                  "// 11. Extract and validate person IDs",
+                  "pm.test(\"All person IDs are positive integers\", function () {",
+                  "    people.forEach(person => {",
+                  "        const id = Number(person.url.split(\"/\").pop());",
+                  "",
+                  "        pm.expect(Number.isInteger(id), person.name).to.be.true;",
+                  "        pm.expect(id, person.name).to.be.above(0);",
+                  "    });",
+                  "});",
+                  "",
+                  "// 12. Detect duplicate person IDs",
+                  "pm.test(\"All person IDs are unique\", function () {",
+                  "    const ids = people.map(person =>",
+                  "        Number(person.url.split(\"/\").pop())",
+                  "    );",
+                  "",
+                  "    const uniqueIds = new Set(ids);",
+                  "",
+                  "    pm.expect(uniqueIds.size).to.eql(ids.length);",
+                  "});",
+                  "",
+                  "// 13. Validate homeworld URLs",
+                  "pm.test(\"All homeworld URLs have a valid format\", function () {",
+                  "    people.forEach(person => {",
+                  "        const prefix = `${baseUrl}/planets/`;",
+                  "",
+                  "        pm.expect(person.homeworld, person.name).to.be.a(\"string\");",
+                  "        pm.expect(person.homeworld.startsWith(prefix), person.name)",
+                  "            .to.be.true;",
+                  "        pm.expect(person.homeworld.slice(prefix.length), person.name)",
+                  "            .to.match(/^[1-9]\\d*$/);",
+                  "    });",
+                  "});",
+                  "",
+                  "// 14. Validate known character",
+                  "pm.test(\"Person ID 1 belongs to Luke Skywalker\", function () {",
+                  "    const person = people.find(person =>",
+                  "        person.url === `${baseUrl}/people/1`",
+                  "    );",
+                  "",
+                  "    pm.expect(person).to.exist;",
+                  "    pm.expect(person.name).to.eql(\"Luke Skywalker\");",
+                  "});",
+                  "",
+                  "// 15. Validate timestamps",
+                  "pm.test(\"All creation and modification dates are valid\", function () {",
+                  "    people.forEach(person => {",
+                  "        pm.expect(Date.parse(person.created), person.name)",
+                  "            .to.not.be.NaN;",
+                  "",
+                  "        pm.expect(Date.parse(person.edited), person.name)",
+                  "            .to.not.be.NaN;",
+                  "    });",
+                  "});",
+                  "",
+                  "// Additional diagnostic information",
+                  "if (Array.isArray(people) && people.length > 0) {",
+                  "",
+                  "    const ids = people.map(person =>",
+                  "        Number(String(person.url).split(\"/\").pop())",
+                  "    );",
+                  "",
+                  "    if (ids.every(id => Number.isSafeInteger(id) && id > 0)) {",
+                  "        const maxId = Math.max(...ids);",
+                  "        const minId = Math.min(...ids);",
+                  "",
+                  "        console.log(\"Total people:\", people.length);",
+                  "        console.log(\"Lowest person ID:\", minId);",
+                  "        console.log(\"Highest person ID:\", maxId);",
+                  "        console.log(\"Unique IDs:\", new Set(ids).size);",
+                  "",
+                  "        if (maxId - minId < 10000) {",
+                  "            const missingIds = [];",
+                  "",
+                  "            for (let i = minId; i <= maxId; i++) {",
+                  "                if (!ids.includes(i)) {",
+                  "                    missingIds.push(i);",
+                  "                }",
+                  "            }",
+                  "",
+                  "            console.log(\"Missing IDs:\", missingIds);",
+                  "        }",
+                  "    }",
+                  "}",
+                  "",
+                  "// Store highest existing person ID",
+                  "const highestPersonId = Math.max(",
+                  "    ...people.map(person =>",
+                  "        Number(person.url.split(\"/\").pop())",
+                  "    )",
+                  ");",
+                  "",
+                  "pm.collectionVariables.set(",
+                  "    \"highestPersonId\",",
+                  "    highestPersonId",
+                  ");",
+                  "",
+                  "console.log(\"Highest person ID:\", highestPersonId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/people",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "people"
+              ]
+            },
+            "description": "TC-03 - Get All People\n\nObjective:  \nVerify that the API returns a non-empty collection  \nof people with consistent data structure and  \nunique resource identifiers.\n\nTest Type: Positive Functional Testing  \nPriority: High  \nMethod: GET  \nEndpoint: {{baseUrl}}/people  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n\nExecution Steps:\n\n1. Send a GET request to retrieve all people.\n    \n2. Verify the HTTP status code.\n    \n3. Validate the response format and headers.\n    \n4. Verify that the response contains an array.\n    \n5. Validate required fields for every person.\n    \n6. Verify data types across all records.\n    \n7. Check for duplicate resource URLs.\n    \n8. Validate the response time.\n    \n\nExpected Results:\n\n- HTTP status code is 200 OK.\n    \n- Response is valid JSON.\n    \n- Content-Type is application/json.\n    \n- Response is a non-empty array.\n    \n- Every person contains all expected fields.\n    \n- Every person has a non-empty name.\n    \n- All person URLs are unique.\n    \n- All resource URLs follow the expected format.\n    \n- Response time is below 2000 ms.\n    \n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-04 - Get Person by Negative ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-04 - Get Person by Negative ID",
+                  "",
+                  "// 1. Validate expected error status",
+                  "pm.test(\"Status code is 400 or 404\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
+                  "});",
+                  "",
+                  "// 2. Validate response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Validate that no person resource is returned",
+                  "pm.test(\"No valid person resource is returned\", function () {",
+                  "    const body = pm.response.text().trim();",
+                  "",
+                  "    if (body.length === 0) {",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    let data;",
+                  "",
+                  "    try {",
+                  "        data = JSON.parse(body);",
+                  "    } catch (error) {",
+                  "        pm.expect(body).to.match(",
+                  "            /404|400|not found|bad request|could not be found|invalid/i",
+                  "        );",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.expect(data).to.not.be.an(\"array\");",
+                  "",
+                  "    if (data && typeof data === \"object\") {",
+                  "        pm.expect(data).to.not.have.property(\"homeworld\");",
+                  "        pm.expect(data).to.not.have.property(\"birth_year\");",
+                  "        pm.expect(data).to.not.have.property(\"starships\");",
+                  "    }",
+                  "});",
+                  "",
+                  "// Diagnostic information",
+                  "console.log(\"Tested ID: -1\");",
+                  "console.log(\"Status code:\", pm.response.code);",
+                  "console.log(\"Response time:\", pm.response.responseTime);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/people/-1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "people",
+                "-1"
+              ]
+            },
+            "description": "TC-04 - Get Person by Negative ID\n\nObjective:  \nVerify that the API correctly handles a negative  \ninteger as a person identifier.\n\nTest Type: Negative Functional Testing  \nTest Technique: Equivalence Partitioning  \nPriority: Medium  \nMethod: GET  \nEndpoint: {{baseUrl}}/people/-1  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n\nTest Data:\n\n- Person ID: -1\n    \n\nExecution Steps:\n\n1. Send a GET request with a negative person ID.\n    \n2. Verify the HTTP status code.\n    \n3. Examine the response body.\n    \n4. Verify that no valid person is returned.\n    \n5. Validate the response time.\n    \n\nExpected Results:\n\n- HTTP status code is 400 Bad Request or 404 Not Found.\n    \n- No valid person resource is returned.\n    \n- No internal server error occurs.\n    \n- Response time is below 2000 ms.\n    \n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)\n\nNote:  \nThe API documentation does not explicitly define  \nthe expected error response for negative IDs.  \nThe accepted status codes are project assumptions."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-05 - Get Person by Zero ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-05 - Get Person by Zero ID",
+                  "",
+                  "pm.test(\"Status code is 400 or 404\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "pm.test(\"No valid person resource is returned\", function () {",
+                  "    const body = pm.response.text().trim();",
+                  "",
+                  "    if (!body) return;",
+                  "",
+                  "    let data;",
+                  "",
+                  "    try {",
+                  "        data = JSON.parse(body);",
+                  "    } catch (error) {",
+                  "        pm.expect(body).to.match(",
+                  "            /404|400|not found|bad request|could not be found|invalid/i",
+                  "        );",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.expect(data).to.not.be.an(\"array\");",
+                  "",
+                  "    if (data && typeof data === \"object\") {",
+                  "        pm.expect(data).to.not.have.property(\"homeworld\");",
+                  "        pm.expect(data).to.not.have.property(\"birth_year\");",
+                  "        pm.expect(data).to.not.have.property(\"starships\");",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/people/0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "people",
+                "0"
+              ]
+            },
+            "description": "TC-05 - Get Person by Zero ID\n\nObjective:  \nVerify API behaviour when the person ID is zero,  \nimmediately below the assumed minimum valid ID.\n\nTest Type: Negative Functional Testing  \nTest Technique: Boundary Value Analysis  \nPriority: Medium  \nMethod: GET  \nEndpoint: {{baseUrl}}/people/0  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n\nTest Data:\n\n- Person ID: 0\n    \n\nExpected Results:\n\n- HTTP status code is 400 or 404.\n    \n- No valid person resource is returned.\n    \n- Response time is below 2000 ms.\n    \n\nNote:  \nThe minimum valid ID and expected error codes  \nare assumptions based on the observed dataset."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-06 - Get Person by Alphabetical ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-06 - Get Person by Alphabetical ID",
+                  "",
+                  "pm.test(\"Status code is 400 or 404\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "pm.test(\"No valid person resource is returned\", function () {",
+                  "    const body = pm.response.text().trim();",
+                  "",
+                  "    if (!body) return;",
+                  "",
+                  "    let data;",
+                  "",
+                  "    try {",
+                  "        data = JSON.parse(body);",
+                  "    } catch (error) {",
+                  "        pm.expect(body).to.match(",
+                  "            /404|400|not found|bad request|could not be found|invalid/i",
+                  "        );",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.expect(data).to.not.be.an(\"array\");",
+                  "",
+                  "    if (data && typeof data === \"object\") {",
+                  "        pm.expect(data).to.not.have.property(\"homeworld\");",
+                  "        pm.expect(data).to.not.have.property(\"birth_year\");",
+                  "        pm.expect(data).to.not.have.property(\"starships\");",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/people/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "people",
+                "abc"
+              ]
+            },
+            "description": "TC-06 - Get Person by Alphabetical ID\n\nObjective:  \nVerify API behaviour when an alphabetical value  \nis provided instead of a numeric person ID.\n\nTest Type: Negative Functional Testing  \nTest Technique: Equivalence Partitioning  \nPriority: Medium  \nMethod: GET  \nEndpoint: {{baseUrl}}/people/abc  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n\nTest Data:\n\n- Person ID: abc\n    \n\nExpected Results:\n\n- HTTP status code is 400 or 404.\n    \n- No valid person resource is returned.\n    \n- Response time is below 2000 ms.\n    \n\nNote:  \nExpected error codes are project assumptions  \nbecause the API documentation does not explicitly  \ndefine behaviour for alphabetical IDs."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-07 - Get Person by Decimal ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-07 - Get Person by Decimal ID",
+                  "",
+                  "// 1. Validate error status",
+                  "pm.test(\"Status code is 400 or 404\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
+                  "});",
+                  "",
+                  "// 2. Validate response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Verify that no person resource is returned",
+                  "pm.test(\"No valid person resource is returned\", function () {",
+                  "    const body = pm.response.text().trim();",
+                  "",
+                  "    if (!body) return;",
+                  "",
+                  "    let data;",
+                  "",
+                  "    try {",
+                  "        data = JSON.parse(body);",
+                  "    } catch (error) {",
+                  "        pm.expect(body).to.match(",
+                  "            /404|400|not found|bad request|could not be found|invalid/i",
+                  "        );",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.expect(data).to.not.be.an(\"array\");",
+                  "",
+                  "    if (data && typeof data === \"object\") {",
+                  "        pm.expect(data).to.not.have.property(\"homeworld\");",
+                  "        pm.expect(data).to.not.have.property(\"birth_year\");",
+                  "        pm.expect(data).to.not.have.property(\"starships\");",
+                  "    }",
+                  "});",
+                  "",
+                  "// 4. Check for incorrect rounding or truncation",
+                  "pm.test(\"Decimal ID does not return person 1 or 2\", function () {",
+                  "    const body = pm.response.text();",
+                  "",
+                  "    pm.expect(body).to.not.include(\"Luke Skywalker\");",
+                  "    pm.expect(body).to.not.include(\"C-3PO\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/people/1.5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "people",
+                "1.5"
+              ]
+            },
+            "description": "TC-07 - Get Person by Decimal ID\n\nObjective:  \nVerify that the API rejects a decimal person ID  \nwithout truncating or rounding it to a valid integer.\n\nTest Type: Negative Functional Testing  \nTest Technique: Equivalence Partitioning  \nPriority: Medium  \nMethod: GET  \nEndpoint: {{baseUrl}}/people/1.5  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n\nTest Data:\n\n- Person ID: 1.5\n    \n\nExpected Results:\n\n- HTTP status code is 400 or 404.\n    \n- No valid person resource is returned.\n    \n- The decimal ID is not converted into an existing ID.\n    \n- Response time is below 2000 ms.\n    \n\nNote:  \nExpected error codes are project assumptions  \nbecause decimal ID handling is not explicitly  \ndefined in the API documentation."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-08 - Get Person by Highest Existing ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-08 - Get Person by Highest Existing ID",
+                  "",
+                  "// 1. Validate HTTP status",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// 2. Validate response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Validate JSON",
+                  "pm.test(\"Response is valid JSON\", function () {",
+                  "    pm.response.json();",
+                  "});",
+                  "",
+                  "// 4. Validate highest person ID",
+                  "pm.test(\"Returned ID matches highest existing ID\", function () {",
+                  "    const person = pm.response.json();",
+                  "    const id = pm.collectionVariables.get(\"highestPersonId\");",
+                  "    const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "",
+                  "    pm.expect(person.url).to.eql(`${baseUrl}/people/${id}`);",
+                  "});",
+                  "",
+                  "// 5. Validate character name",
+                  "pm.test(\"Character name is not empty\", function () {",
+                  "    const person = pm.response.json();",
+                  "",
+                  "    pm.expect(person.name).to.be.a(\"string\");",
+                  "    pm.expect(person.name.trim()).to.not.be.empty;",
+                  "});",
+                  "",
+                  "// 6. Validate Content-Type",
+                  "pm.test(\"Content-Type is application/json\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\"))",
+                  "        .to.match(/^application\\/json\\s*(;|$)/i);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/people/{{highestPersonId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "people",
+                "{{highestPersonId}}"
+              ]
+            },
+            "description": "TC-08 - Get Person by Highest Existing ID\n\nObjective:  \nVerify that the API successfully retrieves the  \nperson with the highest existing ID in the dataset.\n\nTest Type: Positive Functional Testing  \nTest Technique: Boundary Exploration  \nPriority: Medium  \nMethod: GET  \nEndpoint: {{baseUrl}}/people/{{highestPersonId}}  \nAuthentication: No Auth\n\nPreconditions:\n\n- TC-03 has been successfully executed.\n    \n- The highestPersonId variable is populated.\n    \n\nExpected Results:\n\n- HTTP status code is 200 OK.\n    \n- Response is valid JSON.\n    \n- The returned person ID matches the highest existing ID.\n    \n- Character name is not empty.\n    \n- Response time is below 2000 ms."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-09 - Get Person Beyond Highest Existing ID",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Calculate the highest existing ID + 1",
+                  "",
+                  "const highestId = Number(",
+                  "    pm.collectionVariables.get(\"highestPersonId\")",
+                  ");",
+                  "",
+                  "if (!Number.isSafeInteger(highestId) || highestId < 1) {",
+                  "    throw new Error(\"Run TC-03 first to populate highestPersonId\");",
+                  "}",
+                  "",
+                  "const nextId = highestId + 1;",
+                  "",
+                  "pm.variables.set(\"aboveHighestPersonId\", nextId);",
+                  "",
+                  "console.log(\"Highest existing ID:\", highestId);",
+                  "console.log(\"ID being tested:\", nextId);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-09 - Get Person Beyond Highest Existing ID",
+                  "",
+                  "// 1. Validate HTTP status",
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "// 2. Validate response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Validate dynamic boundary calculation",
+                  "pm.test(\"Requested ID is highest existing ID + 1\", function () {",
+                  "    const highestId = Number(",
+                  "        pm.collectionVariables.get(\"highestPersonId\")",
+                  "    );",
+                  "",
+                  "    const testedId = Number(",
+                  "        pm.variables.get(\"aboveHighestPersonId\")",
+                  "    );",
+                  "",
+                  "    pm.expect(testedId).to.eql(highestId + 1);",
+                  "});",
+                  "",
+                  "// 4. Validate that no person resource is returned",
+                  "pm.test(\"No valid person resource is returned\", function () {",
+                  "    const body = pm.response.text().trim();",
+                  "",
+                  "    if (!body) return;",
+                  "",
+                  "    let data;",
+                  "",
+                  "    try {",
+                  "        data = JSON.parse(body);",
+                  "    } catch (error) {",
+                  "        pm.expect(body).to.match(",
+                  "            /404|not found|could not be found/i",
+                  "        );",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.expect(data).to.not.be.an(\"array\");",
+                  "",
+                  "    if (data && typeof data === \"object\") {",
+                  "        pm.expect(data).to.not.have.property(\"homeworld\");",
+                  "        pm.expect(data).to.not.have.property(\"birth_year\");",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/people/{{aboveHighestPersonId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "people",
+                "{{aboveHighestPersonId}}"
+              ]
+            },
+            "description": "TC-09 - Get Person Beyond Highest Existing ID\n\nObjective:  \nVerify API behaviour when requesting a person ID  \nimmediately above the highest existing ID.\n\nTest Type: Negative Functional Testing  \nTest Technique: Boundary Value Analysis (observed dataset)  \nPriority: Medium  \nMethod: GET  \nEndpoint: {{baseUrl}}/people/{{aboveHighestPersonId}}  \nAuthentication: No Auth\n\nPreconditions:\n\n- TC-03 has been successfully executed.\n    \n- The highestPersonId variable is populated.\n    \n\nTest Data:\n\n- Dynamically calculated highest existing ID + 1.\n    \n\nExpected Results:\n\n- HTTP status code is 404 Not Found.\n    \n- No valid person resource is returned.\n    \n- Response time is below 2000 ms.\n    \n\nNote:  \nThe expected status is based on previously  \nobserved behaviour for nonexistent IDs.  \nThe dataset may change between executions."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-10 - Get Person by Missing ID Within Existing Range",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-10 - Missing ID Within Existing Range",
+                  "",
+                  "// 1. Validate HTTP status",
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "// 2. Validate response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Validate that no person resource is returned",
+                  "pm.test(\"No valid person resource is returned\", function () {",
+                  "    const body = pm.response.text().trim();",
+                  "",
+                  "    if (!body) return;",
+                  "",
+                  "    let data;",
+                  "",
+                  "    try {",
+                  "        data = JSON.parse(body);",
+                  "    } catch (error) {",
+                  "        pm.expect(body).to.match(",
+                  "            /404|not found|could not be found/i",
+                  "        );",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.expect(data).to.not.be.an(\"array\");",
+                  "",
+                  "    if (data && typeof data === \"object\") {",
+                  "        pm.expect(data).to.not.have.property(\"homeworld\");",
+                  "        pm.expect(data).to.not.have.property(\"birth_year\");",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/people/17",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "people",
+                "17"
+              ]
+            },
+            "description": "TC-10 - Get Person by Missing ID Within Existing Range\n\nObjective:  \nVerify API behaviour when requesting a missing  \nperson ID within the existing dataset range.\n\nTest Type: Negative Functional Testing  \nTest Technique: Exploratory Testing  \nPriority: Medium  \nMethod: GET  \nEndpoint: {{baseUrl}}/people/17  \nAuthentication: No Auth\n\nPreconditions:\n\n- TC-03 confirms that ID 17 is absent.\n    \n- IDs 16 and 18 exist in the dataset.\n    \n\nTest Data:\n\n- Person ID: 17\n    \n\nExpected Results:\n\n- HTTP status code is 404 Not Found.\n    \n- No valid person resource is returned.\n    \n- Response time is below 2000 ms.\n    \n\nObservation:  \nDuring execution of TC-03, a gap was identified  \nin the person ID sequence between IDs 16 and 18.\n\nA missing ID is not necessarily a defect.  \nThis test verifies consistent error handling  \nfor missing resources within the dataset.\n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3 - Planets",
+      "item": [
+        {
+          "name": "TC-11 - Get Planet by Valid ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-11 - Get Planet by Valid ID",
+                  "",
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "const planetId = pm.collectionVariables.get(\"validPlanetId\");",
+                  "",
+                  "// 1. Validate HTTP status",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// 2. Validate response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Validate Content-Type",
+                  "pm.test(\"Content-Type is application/json\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\"))",
+                  "        .to.match(/^application\\/json\\s*(;|$)/i);",
+                  "});",
+                  "",
+                  "// 4. Validate JSON format",
+                  "pm.test(\"Response is valid JSON\", function () {",
+                  "    pm.response.json();",
+                  "});",
+                  "",
+                  "const planet = pm.response.json();",
+                  "",
+                  "// 5. Validate planet name",
+                  "pm.test(\"Planet name is Tatooine\", function () {",
+                  "    pm.expect(planet.name).to.eql(\"Tatooine\");",
+                  "});",
+                  "",
+                  "// 6. Validate climate",
+                  "pm.test(\"Climate is arid\", function () {",
+                  "    pm.expect(planet.climate).to.eql(\"arid\");",
+                  "});",
+                  "",
+                  "// 7. Validate terrain",
+                  "pm.test(\"Terrain is desert\", function () {",
+                  "    pm.expect(planet.terrain).to.eql(\"desert\");",
+                  "});",
+                  "",
+                  "// 8. Validate population",
+                  "pm.test(\"Population is 200000\", function () {",
+                  "    pm.expect(planet.population).to.eql(\"200000\");",
+                  "});",
+                  "",
+                  "// 9. Validate diameter",
+                  "pm.test(\"Diameter is 10465\", function () {",
+                  "    pm.expect(planet.diameter).to.eql(\"10465\");",
+                  "});",
+                  "",
+                  "// 10. Validate rotation period",
+                  "pm.test(\"Rotation period is 23\", function () {",
+                  "    pm.expect(planet.rotation_period).to.eql(\"23\");",
+                  "});",
+                  "",
+                  "// 11. Validate residents array",
+                  "pm.test(\"Residents is a non-empty array\", function () {",
+                  "    pm.expect(planet.residents)",
+                  "        .to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "// 12. Validate films array",
+                  "pm.test(\"Films is a non-empty array\", function () {",
+                  "    pm.expect(planet.films)",
+                  "        .to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "// 13. Validate planet URL",
+                  "pm.test(\"Planet URL matches requested ID\", function () {",
+                  "    pm.expect(planet.url)",
+                  "        .to.eql(`${baseUrl}/planets/${planetId}`);",
+                  "});",
+                  "",
+                  "// 14. Validate Luke Skywalker reference",
+                  "pm.test(\"Residents include Luke Skywalker\", function () {",
+                  "    pm.expect(planet.residents)",
+                  "        .to.include(`${baseUrl}/people/1`);",
+                  "});",
+                  "",
+                  "// 15. Validate required fields",
+                  "pm.test(\"All expected planet fields are present\", function () {",
+                  "    pm.expect(planet).to.include.all.keys(",
+                  "        \"name\",",
+                  "        \"rotation_period\",",
+                  "        \"orbital_period\",",
+                  "        \"diameter\",",
+                  "        \"climate\",",
+                  "        \"gravity\",",
+                  "        \"terrain\",",
+                  "        \"surface_water\",",
+                  "        \"population\",",
+                  "        \"residents\",",
+                  "        \"films\",",
+                  "        \"created\",",
+                  "        \"edited\",",
+                  "        \"url\"",
+                  "    );",
+                  "});",
+                  "",
+                  "// Diagnostic information",
+                  "console.log(\"Planet:\", planet.name);",
+                  "console.log(\"Population:\", planet.population);",
+                  "console.log(\"Residents:\", planet.residents?.length);",
+                  "console.log(\"Films:\", planet.films?.length);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/planets/{{validPlanetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "planets",
+                "{{validPlanetId}}"
+              ]
+            },
+            "description": "TC-11 - Get Planet by Valid ID\n\nObjective:  \nVerify that the API returns the correct planet  \ninformation when a valid planet ID is provided.\n\nTest Type: Positive Functional Testing  \nPriority: High  \nMethod: GET  \nEndpoint: {{baseUrl}}/planets/{{validPlanetId}}  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n- The validPlanetId variable is set to 1.\n    \n\nTest Data:\n\n- Planet ID: 1\n    \n- Planet name: Tatooine\n    \n\nExecution Steps:\n\n1. Send a GET request with a valid planet ID.\n    \n2. Verify the HTTP status code.\n    \n3. Validate response headers and format.\n    \n4. Verify planet attributes.\n    \n5. Validate related resource arrays.\n    \n6. Verify the response time.\n    \n\nExpected Results:\n\n- HTTP status code is 200 OK.\n    \n- Response is valid JSON.\n    \n- Content-Type is application/json.\n    \n- Planet name is Tatooine.\n    \n- Climate is arid.\n    \n- Terrain is desert.\n    \n- Population is 200000.\n    \n- Diameter is 10465.\n    \n- Residents and films are arrays.\n    \n- Luke Skywalker is referenced as a resident.\n    \n- Response time is below 2000 ms.\n    \n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-12 - Get Planet by Nonexistent ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-12 - Get Planet by Nonexistent ID",
+                  "",
+                  "// 1. Validate HTTP status",
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "// 2. Validate response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Validate that no planet resource is returned",
+                  "pm.test(\"No valid planet resource is returned\", function () {",
+                  "    const body = pm.response.text().trim();",
+                  "",
+                  "    if (!body) return;",
+                  "",
+                  "    let data;",
+                  "",
+                  "    try {",
+                  "        data = JSON.parse(body);",
+                  "    } catch (error) {",
+                  "        pm.expect(body).to.match(",
+                  "            /404|not found|could not be found/i",
+                  "        );",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.expect(data).to.not.be.an(\"array\");",
+                  "",
+                  "    if (data && typeof data === \"object\") {",
+                  "        pm.expect(data).to.not.have.property(\"climate\");",
+                  "        pm.expect(data).to.not.have.property(\"terrain\");",
+                  "        pm.expect(data).to.not.have.property(\"population\");",
+                  "        pm.expect(data).to.not.have.property(\"residents\");",
+                  "    }",
+                  "});",
+                  "",
+                  "// Diagnostic information",
+                  "console.log(\"Status code:\", pm.response.code);",
+                  "console.log(\"Content-Type:\",",
+                  "    pm.response.headers.get(\"Content-Type\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/planets/{{nonexistentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "planets",
+                "{{nonexistentId}}"
+              ]
+            },
+            "description": "TC-12 - Get Planet by Nonexistent ID\n\nObjective:  \nVerify that the API correctly handles a request  \nfor a planet that does not exist.\n\nTest Type: Negative Functional Testing  \nTest Technique: Equivalence Partitioning  \nPriority: Medium  \nMethod: GET  \nEndpoint: {{baseUrl}}/planets/{{nonexistentId}}  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n- The nonexistentId variable is set to 999999.\n    \n\nTest Data:\n\n- Planet ID: 999999\n    \n\nExecution Steps:\n\n1. Send a GET request with a nonexistent planet ID.\n    \n2. Verify the HTTP status code.\n    \n3. Examine the response body.\n    \n4. Validate the response time.\n    \n\nExpected Results:\n\n- HTTP status code is 404 Not Found.\n    \n- No valid planet resource is returned.\n    \n- Response time is below 2000 ms.\n    \n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-13 - Get All Planets",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-13 - Get All Planets",
+                  "",
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "let planets;",
+                  "",
+                  "// 1. HTTP status",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// 2. Response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Content-Type",
+                  "pm.test(\"Content-Type is application/json\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\"))",
+                  "        .to.match(/^application\\/json\\s*(;|$)/i);",
+                  "});",
+                  "",
+                  "// 4. JSON format",
+                  "pm.test(\"Response is valid JSON\", function () {",
+                  "    planets = pm.response.json();",
+                  "});",
+                  "",
+                  "// 5. Response structure",
+                  "pm.test(\"Response is a non-empty array\", function () {",
+                  "    pm.expect(planets).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "if (Array.isArray(planets) && planets.length > 0) {",
+                  "",
+                  "    // 6. Required fields",
+                  "    pm.test(\"All planets contain required fields\", function () {",
+                  "        planets.forEach((planet, index) => {",
+                  "            pm.expect(planet, `Record ${index}`)",
+                  "                .to.include.all.keys(",
+                  "                    \"name\", \"rotation_period\",",
+                  "                    \"orbital_period\", \"diameter\",",
+                  "                    \"climate\", \"gravity\", \"terrain\",",
+                  "                    \"surface_water\", \"population\",",
+                  "                    \"residents\", \"films\", \"created\",",
+                  "                    \"edited\", \"url\"",
+                  "                );",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 7. Planet names",
+                  "    pm.test(\"All planet names are populated\", function () {",
+                  "        planets.forEach(planet => {",
+                  "            pm.expect(planet.name).to.be.a(\"string\");",
+                  "            pm.expect(planet.name.trim()).to.not.be.empty;",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 8. Population",
+                  "    pm.test(\"Population is numeric or unknown\", function () {",
+                  "        planets.forEach(planet => {",
+                  "            pm.expect(planet.population, planet.name)",
+                  "                .to.be.a(\"string\")",
+                  "                .and.match(/^(\\d+|unknown)$/);",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 9. Diameter",
+                  "    pm.test(\"Diameter is numeric or unknown\", function () {",
+                  "        planets.forEach(planet => {",
+                  "            pm.expect(planet.diameter, planet.name)",
+                  "                .to.be.a(\"string\")",
+                  "                .and.match(/^(\\d+|unknown)$/);",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 10. Planet URLs",
+                  "    pm.test(\"All planet URLs are valid\", function () {",
+                  "        const prefix = `${baseUrl}/planets/`;",
+                  "",
+                  "        planets.forEach(planet => {",
+                  "            pm.expect(planet.url).to.be.a(\"string\");",
+                  "            pm.expect(planet.url.startsWith(prefix), planet.name)",
+                  "                .to.be.true;",
+                  "            pm.expect(planet.url.slice(prefix.length), planet.name)",
+                  "                .to.match(/^[1-9]\\d*$/);",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 11. Unique IDs",
+                  "    pm.test(\"All planet IDs are unique\", function () {",
+                  "        const ids = planets.map(planet =>",
+                  "            planet.url.split(\"/\").pop()",
+                  "        );",
+                  "",
+                  "        pm.expect(new Set(ids).size).to.eql(ids.length);",
+                  "    });",
+                  "",
+                  "    // 12. Residents",
+                  "    pm.test(\"Residents are arrays\", function () {",
+                  "        planets.forEach(planet => {",
+                  "            pm.expect(planet.residents, planet.name)",
+                  "                .to.be.an(\"array\");",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 13. Films",
+                  "    pm.test(\"Films are arrays\", function () {",
+                  "        planets.forEach(planet => {",
+                  "            pm.expect(planet.films, planet.name)",
+                  "                .to.be.an(\"array\");",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 14. Known planet",
+                  "    pm.test(\"Planet ID 1 is Tatooine\", function () {",
+                  "        const planet = planets.find(p =>",
+                  "            p.url === `${baseUrl}/planets/1`",
+                  "        );",
+                  "",
+                  "        pm.expect(planet).to.exist;",
+                  "        pm.expect(planet.name).to.eql(\"Tatooine\");",
+                  "    });",
+                  "",
+                  "    // 15. Timestamps",
+                  "    pm.test(\"All timestamps are parseable\", function () {",
+                  "        planets.forEach(planet => {",
+                  "            pm.expect(Date.parse(planet.created), planet.name)",
+                  "                .to.not.be.NaN;",
+                  "",
+                  "            pm.expect(Date.parse(planet.edited), planet.name)",
+                  "                .to.not.be.NaN;",
+                  "        });",
+                  "    });",
+                  "",
+                  "    console.log(\"Total planets:\", planets.length);",
+                  "",
+                  "    console.log(\"Unknown population:\",",
+                  "        planets.filter(p => p.population === \"unknown\").length",
+                  "    );",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/planets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "planets"
+              ]
+            },
+            "description": "TC-13 - Get All Planets\n\nObjective:  \nVerify that the API returns a non-empty collection  \nof planets with consistent data types, valid  \nresource URLs and unique identifiers.\n\nTest Type: Positive Functional Testing  \nPriority: High  \nMethod: GET  \nEndpoint: {{baseUrl}}/planets  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n\nExpected Results:\n\n- HTTP status code is 200 OK.\n    \n- Response is valid JSON.\n    \n- Content-Type is application/json.\n    \n- Response contains a non-empty array.\n    \n- All planets contain the expected fields.\n    \n- All planet names are non-empty.\n    \n- All planet IDs are unique positive integers.\n    \n- Population and diameter contain numeric  \n    strings or the value \"unknown\".\n    \n- Residents and films are arrays.\n    \n- Tatooine exists in the collection.\n    \n- Creation and modification dates are valid.\n    \n- Response time is below 2000 ms.\n    \n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-14 - Validate Planet-Resident Relationships",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-14 - Planet-Resident Relationships",
+                  "",
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "",
+                  "// 1. Validate Planets status",
+                  "pm.test(\"Planets endpoint returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// 2. Validate Planets response",
+                  "const planets = pm.response.json();",
+                  "",
+                  "pm.test(\"Planets is a non-empty array\", function () {",
+                  "    pm.expect(planets).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "// Automatically retrieve all people",
+                  "pm.sendRequest({",
+                  "    url: `${baseUrl}/people`,",
+                  "    method: \"GET\"",
+                  "}, function (error, response) {",
+                  "",
+                  "    // 3. Validate secondary request execution",
+                  "    pm.test(\"People request executed successfully\", function () {",
+                  "        pm.expect(error).to.not.exist;",
+                  "    });",
+                  "",
+                  "    if (error || !response) return;",
+                  "",
+                  "    // 4. Validate People status",
+                  "    pm.test(\"People endpoint returns 200\", function () {",
+                  "        pm.expect(response.code).to.eql(200);",
+                  "    });",
+                  "",
+                  "    const people = response.json();",
+                  "",
+                  "    // 5. Validate People response",
+                  "    pm.test(\"People is a non-empty array\", function () {",
+                  "        pm.expect(people).to.be.an(\"array\").that.is.not.empty;",
+                  "    });",
+                  "",
+                  "    if (!Array.isArray(people) ||",
+                  "        !Array.isArray(planets)) return;",
+                  "",
+                  "    // Prepare data for comparison",
+                  "    const personUrls = new Set(",
+                  "        people.map(person => person.url)",
+                  "    );",
+                  "",
+                  "    const planetUrls = new Set(",
+                  "        planets.map(planet => planet.url)",
+                  "    );",
+                  "",
+                  "    const allResidents = planets.flatMap(",
+                  "        planet => planet.residents",
+                  "    );",
+                  "",
+                  "    // 6. Validate resident references",
+                  "    pm.test(\"All residents exist in People API\", function () {",
+                  "        allResidents.forEach(url => {",
+                  "            pm.expect(",
+                  "                personUrls.has(url),",
+                  "                `Unknown resident: ${url}`",
+                  "            ).to.be.true;",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 7. Validate homeworld references",
+                  "    pm.test(\"All homeworlds exist in Planets API\", function () {",
+                  "        people.forEach(person => {",
+                  "            pm.expect(",
+                  "                planetUrls.has(person.homeworld),",
+                  "                `Invalid homeworld: ${person.name}`",
+                  "            ).to.be.true;",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 8. Detect duplicate residents",
+                  "    pm.test(\"No duplicate resident references\", function () {",
+                  "        const uniqueResidents = new Set(allResidents);",
+                  "",
+                  "        pm.expect(uniqueResidents.size)",
+                  "            .to.eql(allResidents.length);",
+                  "    });",
+                  "",
+                  "    // 9. Compare total record counts",
+                  "    pm.test(\"Resident count matches people count\", function () {",
+                  "        pm.expect(allResidents.length)",
+                  "            .to.eql(people.length);",
+                  "    });",
+                  "",
+                  "    // 10. Detect missing residents",
+                  "    pm.test(\"Every person appears as a resident\", function () {",
+                  "        people.forEach(person => {",
+                  "            pm.expect(",
+                  "                allResidents,",
+                  "                `Missing resident: ${person.name}`",
+                  "            ).to.include(person.url);",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 11. Validate homeworld consistency",
+                  "    pm.test(\"All people belong to correct homeworlds\", function () {",
+                  "        people.forEach(person => {",
+                  "",
+                  "            const homeworld = planets.find(",
+                  "                planet => planet.url === person.homeworld",
+                  "            );",
+                  "",
+                  "            pm.expect(",
+                  "                homeworld,",
+                  "                `Missing planet for ${person.name}`",
+                  "            ).to.exist;",
+                  "",
+                  "            pm.expect(",
+                  "                homeworld.residents,",
+                  "                `${person.name} missing from ${homeworld.name}`",
+                  "            ).to.include(person.url);",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // Diagnostic information",
+                  "    console.log(\"Total planets:\", planets.length);",
+                  "    console.log(\"Total people:\", people.length);",
+                  "    console.log(\"Total residents:\", allResidents.length);",
+                  "    console.log(\"Unique residents:\", new Set(allResidents).size);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/planets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "planets"
+              ]
+            },
+            "description": "TC-14 - Validate Planet-Resident Relationships\n\nObjective:  \nVerify referential integrity and consistency  \nbetween the People and Planets API endpoints.\n\nTest Type: Data Integrity Testing  \nTest Technique: Cross-Endpoint Validation  \nPriority: High  \nMethod: GET  \nEndpoint: {{baseUrl}}/planets  \nSecondary Endpoint: {{baseUrl}}/people  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n- Both endpoints are accessible.\n    \n\nExecution Steps:\n\n1. Retrieve all planets.\n    \n2. Dynamically retrieve all people.\n    \n3. Extract planet and person URLs.\n    \n4. Compare resident references with people records.\n    \n5. Verify homeworld relationships.\n    \n6. Identify duplicate or missing residents.\n    \n\nExpected Results:\n\n- Both endpoints return HTTP 200 OK.\n    \n- Both responses contain non-empty JSON arrays.\n    \n- Every resident references an existing person.\n    \n- Every person references an existing homeworld.\n    \n- Every person appears in the residents list  \n    of their corresponding homeworld.\n    \n- No duplicate resident references exist.\n    \n- The total number of residents matches  \n    the total number of people.\n    \n\nNote:  \nRelationship expectations are based on the  \nobserved dataset and project-defined consistency  \nrules.\n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4 - Films",
+      "item": [
+        {
+          "name": "TC-15 - Get Film by Valid ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  " // TC-15 - Get Film by Valid ID",
+                  "",
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "const filmId = pm.collectionVariables.get(\"validFilmId\");",
+                  "",
+                  "let film;",
+                  "",
+                  "// 1. Validate HTTP status",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// 2. Validate response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Validate Content-Type",
+                  "pm.test(\"Content-Type is application/json\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\"))",
+                  "        .to.match(/^application\\/json\\s*(;|$)/i);",
+                  "});",
+                  "",
+                  "// 4. Validate JSON format",
+                  "pm.test(\"Response is a valid JSON object\", function () {",
+                  "    film = pm.response.json();",
+                  "    pm.expect(film).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "// 5. Validate film title",
+                  "pm.test(\"Film title is A New Hope\", function () {",
+                  "    pm.expect(film.title).to.eql(\"A New Hope\");",
+                  "});",
+                  "",
+                  "// 6. Validate episode ID",
+                  "pm.test(\"Episode ID is 4\", function () {",
+                  "    pm.expect(film.episode_id).to.eql(4);",
+                  "});",
+                  "",
+                  "// 7. Validate episode ID data type",
+                  "pm.test(\"Episode ID is an integer\", function () {",
+                  "    pm.expect(Number.isInteger(film.episode_id)).to.be.true;",
+                  "});",
+                  "",
+                  "// 8. Validate director",
+                  "pm.test(\"Director is George Lucas\", function () {",
+                  "    pm.expect(film.director).to.eql(\"George Lucas\");",
+                  "});",
+                  "",
+                  "// 9. Validate release date",
+                  "pm.test(\"Release date is correct\", function () {",
+                  "    pm.expect(film.release_date).to.eql(\"1977-05-25\");",
+                  "});",
+                  "",
+                  "// 10. Validate date format",
+                  "pm.test(\"Release date follows YYYY-MM-DD format\", function () {",
+                  "    pm.expect(film.release_date)",
+                  "        .to.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
+                  "});",
+                  "",
+                  "// 11. Validate opening crawl",
+                  "pm.test(\"Opening crawl is not empty\", function () {",
+                  "    pm.expect(film.opening_crawl).to.be.a(\"string\");",
+                  "    pm.expect(film.opening_crawl.trim()).to.not.be.empty;",
+                  "});",
+                  "",
+                  "// 12. Validate producer",
+                  "pm.test(\"Producer is not empty\", function () {",
+                  "    pm.expect(film.producer).to.be.a(\"string\");",
+                  "    pm.expect(film.producer.trim()).to.not.be.empty;",
+                  "});",
+                  "",
+                  "// 13. Validate relationship arrays",
+                  "pm.test(\"All relationship fields are arrays\", function () {",
+                  "    [\"characters\", \"planets\", \"starships\",",
+                  "     \"vehicles\", \"species\"].forEach(field => {",
+                  "",
+                  "        pm.expect(film[field], field).to.be.an(\"array\");",
+                  "    });",
+                  "});",
+                  "",
+                  "// 14. Validate character reference",
+                  "pm.test(\"Luke Skywalker appears in the film\", function () {",
+                  "    pm.expect(film.characters)",
+                  "        .to.include(`${baseUrl}/people/1`);",
+                  "});",
+                  "",
+                  "// 15. Validate film URL",
+                  "pm.test(\"Film URL matches requested ID\", function () {",
+                  "    pm.expect(film.url)",
+                  "        .to.eql(`${baseUrl}/films/${filmId}`);",
+                  "});",
+                  "",
+                  "// Diagnostic information",
+                  "if (film) {",
+                  "    console.log(\"Film:\", film.title);",
+                  "    console.log(\"Episode:\", film.episode_id);",
+                  "    console.log(\"Release date:\", film.release_date);",
+                  "    console.log(\"Characters:\", film.characters?.length);",
+                  "    console.log(\"Planets:\", film.planets?.length);",
+                  "    console.log(\"Starships:\", film.starships?.length);",
+                  "    console.log(\"Vehicles:\", film.vehicles?.length);",
+                  "    console.log(\"Species:\", film.species?.length);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/films/{{validFilmId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "films",
+                "{{validFilmId}}"
+              ]
+            },
+            "description": "TC-15 - Get Film by Valid ID\n\nObjective:  \nVerify that the API returns the correct film  \ninformation for an existing film ID.\n\nTest Type: Positive Functional Testing  \nPriority: High  \nMethod: GET  \nEndpoint: {{baseUrl}}/films/{{validFilmId}}\n\nPreconditions:\n\n- validFilmId is configured with value 1.\n    \n\nExpected Results:\n\n- HTTP status code is 200 OK.\n    \n- Response is valid JSON.\n    \n- Content-Type is application/json.\n    \n- Film title is A New Hope.\n    \n- Episode ID is the integer 4.\n    \n- Director is George Lucas.\n    \n- Release date is 1977-05-25.\n    \n- Opening crawl and producer are populated.\n    \n- Related resource fields are arrays.\n    \n- Film URL matches the requested ID.\n    \n- Response time is below 2000 ms.\n    \n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-16 - Get Film by Nonexistent ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-16 - Get Film by Nonexistent ID",
+                  "",
+                  "// 1. Validate HTTP status",
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "// 2. Validate response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Validate that no film resource is returned",
+                  "pm.test(\"No valid film resource is returned\", function () {",
+                  "    const body = pm.response.text().trim();",
+                  "",
+                  "    if (!body) return;",
+                  "",
+                  "    let data;",
+                  "",
+                  "    try {",
+                  "        data = JSON.parse(body);",
+                  "    } catch (error) {",
+                  "        pm.expect(body).to.match(",
+                  "            /404|not found|could not be found/i",
+                  "        );",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.expect(data).to.not.be.an(\"array\");",
+                  "",
+                  "    if (data && typeof data === \"object\") {",
+                  "        pm.expect(data).to.not.have.property(\"episode_id\");",
+                  "        pm.expect(data).to.not.have.property(\"opening_crawl\");",
+                  "        pm.expect(data).to.not.have.property(\"director\");",
+                  "        pm.expect(data).to.not.have.property(\"release_date\");",
+                  "    }",
+                  "});",
+                  "",
+                  "// Diagnostic information",
+                  "console.log(\"Status code:\", pm.response.code);",
+                  "console.log(\"Content-Type:\",",
+                  "    pm.response.headers.get(\"Content-Type\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/films/{{nonexistentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "films",
+                "{{nonexistentId}}"
+              ]
+            },
+            "description": "TC-16 - Get Film by Nonexistent ID\n\nObjective:  \nVerify that the API correctly handles a request  \nfor a film that does not exist.\n\nTest Type: Negative Functional Testing  \nTest Technique: Equivalence Partitioning  \nPriority: Medium  \nMethod: GET  \nEndpoint: {{baseUrl}}/films/{{nonexistentId}}  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n- The nonexistentId variable is set to 999999.\n    \n\nTest Data:\n\n- Film ID: 999999\n    \n\nExpected Results:\n\n- HTTP status code is 404 Not Found.\n    \n- No valid film resource is returned.\n    \n- Response time is below 2000 ms.\n    \n\nNote:  \nThe expected error status is based on previously  \nobserved behaviour for nonexistent resources.\n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-17 - Get All Films",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-17 - Get All Films",
+                  "",
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "let films;",
+                  "",
+                  "// 1. Validate HTTP status",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// 2. Validate response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Validate Content-Type",
+                  "pm.test(\"Content-Type is application/json\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\"))",
+                  "        .to.match(/^application\\/json\\s*(;|$)/i);",
+                  "});",
+                  "",
+                  "// 4. Validate JSON format",
+                  "pm.test(\"Response is valid JSON\", function () {",
+                  "    films = pm.response.json();",
+                  "});",
+                  "",
+                  "// 5. Validate response structure",
+                  "pm.test(\"Response is a non-empty array\", function () {",
+                  "    pm.expect(films).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "if (Array.isArray(films) && films.length > 0) {",
+                  "",
+                  "    // 6. Validate required fields",
+                  "    pm.test(\"All films contain required fields\", function () {",
+                  "        films.forEach((film, index) => {",
+                  "            pm.expect(film, `Record ${index}`)",
+                  "                .to.include.all.keys(",
+                  "                    \"title\",",
+                  "                    \"episode_id\",",
+                  "                    \"opening_crawl\",",
+                  "                    \"director\",",
+                  "                    \"producer\",",
+                  "                    \"release_date\",",
+                  "                    \"characters\",",
+                  "                    \"planets\",",
+                  "                    \"starships\",",
+                  "                    \"vehicles\",",
+                  "                    \"species\",",
+                  "                    \"created\",",
+                  "                    \"edited\",",
+                  "                    \"url\"",
+                  "                );",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 7. Validate film titles",
+                  "    pm.test(\"All film titles are populated\", function () {",
+                  "        films.forEach(film => {",
+                  "            pm.expect(film.title).to.be.a(\"string\");",
+                  "            pm.expect(film.title.trim()).to.not.be.empty;",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 8. Validate episode IDs",
+                  "    pm.test(\"Episode IDs are positive integers\", function () {",
+                  "        films.forEach(film => {",
+                  "            pm.expect(",
+                  "                Number.isInteger(film.episode_id),",
+                  "                film.title",
+                  "            ).to.be.true;",
+                  "",
+                  "            pm.expect(film.episode_id).to.be.above(0);",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 9. Detect duplicate episode IDs",
+                  "    pm.test(\"All episode IDs are unique\", function () {",
+                  "        const ids = films.map(film => film.episode_id);",
+                  "",
+                  "        pm.expect(new Set(ids).size).to.eql(ids.length);",
+                  "    });",
+                  "",
+                  "    // 10. Validate film URLs",
+                  "    pm.test(\"All film URLs are valid\", function () {",
+                  "        const prefix = `${baseUrl}/films/`;",
+                  "",
+                  "        films.forEach(film => {",
+                  "            pm.expect(film.url).to.be.a(\"string\");",
+                  "",
+                  "            pm.expect(",
+                  "                film.url.startsWith(prefix),",
+                  "                film.title",
+                  "            ).to.be.true;",
+                  "",
+                  "            pm.expect(",
+                  "                film.url.slice(prefix.length),",
+                  "                film.title",
+                  "            ).to.match(/^[1-9]\\d*$/);",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 11. Detect duplicate film URLs",
+                  "    pm.test(\"All film URLs are unique\", function () {",
+                  "        const urls = films.map(film => film.url);",
+                  "",
+                  "        pm.expect(new Set(urls).size).to.eql(urls.length);",
+                  "    });",
+                  "",
+                  "    // 12. Validate release date format",
+                  "    pm.test(\"Release dates follow YYYY-MM-DD\", function () {",
+                  "        films.forEach(film => {",
+                  "            pm.expect(film.release_date, film.title)",
+                  "                .to.be.a(\"string\")",
+                  "                .and.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 13. Validate calendar dates",
+                  "    pm.test(\"All release dates are valid calendar dates\", function () {",
+                  "        films.forEach(film => {",
+                  "            const date = new Date(",
+                  "                film.release_date + \"T00:00:00Z\"",
+                  "            );",
+                  "",
+                  "            pm.expect(date.getTime(), film.title)",
+                  "                .to.not.be.NaN;",
+                  "",
+                  "            pm.expect(",
+                  "                date.toISOString().slice(0, 10),",
+                  "                film.title",
+                  "            ).to.eql(film.release_date);",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 14. Validate directors and producers",
+                  "    pm.test(\"Directors and producers are populated\", function () {",
+                  "        films.forEach(film => {",
+                  "            [\"director\", \"producer\"].forEach(field => {",
+                  "",
+                  "                pm.expect(film[field], film.title)",
+                  "                    .to.be.a(\"string\");",
+                  "",
+                  "                pm.expect(film[field].trim(), film.title)",
+                  "                    .to.not.be.empty;",
+                  "            });",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 15. Validate relationship arrays",
+                  "    pm.test(\"All relationship fields are arrays\", function () {",
+                  "        films.forEach(film => {",
+                  "            [\"characters\", \"planets\", \"starships\",",
+                  "             \"vehicles\", \"species\"].forEach(field => {",
+                  "",
+                  "                pm.expect(",
+                  "                    film[field],",
+                  "                    `${film.title} - ${field}`",
+                  "                ).to.be.an(\"array\");",
+                  "            });",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // Diagnostic information",
+                  "    console.log(\"Total films:\", films.length);",
+                  "",
+                  "    // Sort films by release date",
+                  "    const releaseOrder = [...films].sort((a, b) =>",
+                  "        Date.parse(a.release_date) - Date.parse(b.release_date)",
+                  "    );",
+                  "",
+                  "    console.log(\"Chronological release order:\");",
+                  "",
+                  "    releaseOrder.forEach(film => {",
+                  "        console.log(",
+                  "            film.release_date,",
+                  "            film.title,",
+                  "            \"Episode:\", film.episode_id",
+                  "        );",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/films",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "films"
+              ]
+            },
+            "description": "TC-17 - Get All Films\n\nObjective:  \nVerify that the API returns a non-empty collection  \nof films with consistent data structures, unique  \nepisode identifiers and valid release dates.\n\nTest Type: Positive Functional Testing  \nPriority: High  \nMethod: GET  \nEndpoint: {{baseUrl}}/films  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n- The responseTimeLimit variable is configured.\n    \n\nExecution Steps:\n\n1. Send a GET request to retrieve all films.\n    \n2. Verify the HTTP status code.\n    \n3. Validate response headers and JSON structure.\n    \n4. Verify required fields across all records.\n    \n5. Validate episode IDs and detect duplicates.\n    \n6. Validate film URLs and their uniqueness.\n    \n7. Verify release date format and calendar validity.\n    \n8. Validate directors and producers.\n    \n9. Validate relationship arrays.\n    \n10. Check the response time.\n    \n\nExpected Results:\n\n- HTTP status code is 200 OK.\n    \n- Content-Type is application/json.\n    \n- Response is valid JSON.\n    \n- Response contains a non-empty array.\n    \n- All films contain the expected fields.\n    \n- All film titles are populated.\n    \n- Episode IDs are unique positive integers.\n    \n- Film URLs are unique and correctly formatted.\n    \n- Release dates follow YYYY-MM-DD format.\n    \n- Release dates represent valid calendar dates.\n    \n- Directors and producers are populated.\n    \n- Related resource fields are arrays.\n    \n- Response time is below 2000 ms.\n    \n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-18 - Validate Film-Character Relationships",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-18 - Validate Film-Character Relationships",
+                  "",
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "let films;",
+                  "",
+                  "// 1. Validate Films status",
+                  "pm.test(\"Films endpoint returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// 2. Validate Films response",
+                  "pm.test(\"Films is a non-empty array\", function () {",
+                  "    films = pm.response.json();",
+                  "",
+                  "    pm.expect(films)",
+                  "        .to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "// Retrieve all people automatically",
+                  "pm.sendRequest({",
+                  "    url: `${baseUrl}/people`,",
+                  "    method: \"GET\"",
+                  "}, function (error, response) {",
+                  "",
+                  "    // 3. Validate secondary request",
+                  "    pm.test(\"People request executed successfully\", function () {",
+                  "        pm.expect(error).to.not.exist;",
+                  "        pm.expect(response).to.exist;",
+                  "    });",
+                  "",
+                  "    if (error || !response) return;",
+                  "",
+                  "    // 4. Validate People status",
+                  "    pm.test(\"People endpoint returns 200\", function () {",
+                  "        pm.expect(response.code).to.eql(200);",
+                  "    });",
+                  "",
+                  "    let people;",
+                  "",
+                  "    // 5. Validate People response",
+                  "    pm.test(\"People is a non-empty array\", function () {",
+                  "        people = response.json();",
+                  "",
+                  "        pm.expect(people)",
+                  "            .to.be.an(\"array\").that.is.not.empty;",
+                  "    });",
+                  "",
+                  "    if (!Array.isArray(films) || !films.length ||",
+                  "        !Array.isArray(people) || !people.length) return;",
+                  "",
+                  "    // Create lookup maps",
+                  "    const peopleMap = new Map(",
+                  "        people.map(person => [person.url, person])",
+                  "    );",
+                  "",
+                  "    const filmsMap = new Map(",
+                  "        films.map(film => [film.url, film])",
+                  "    );",
+                  "",
+                  "    // 6. Validate character references",
+                  "    pm.test(\"All referenced characters exist\", function () {",
+                  "        films.forEach(film => {",
+                  "            film.characters.forEach(url => {",
+                  "                pm.expect(",
+                  "                    peopleMap.has(url),",
+                  "                    `${film.title} - Missing character: ${url}`",
+                  "                ).to.be.true;",
+                  "            });",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 7. Validate film references",
+                  "    pm.test(\"All referenced films exist\", function () {",
+                  "        people.forEach(person => {",
+                  "            person.films.forEach(url => {",
+                  "                pm.expect(",
+                  "                    filmsMap.has(url),",
+                  "                    `${person.name} - Missing film: ${url}`",
+                  "                ).to.be.true;",
+                  "            });",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 8. Detect duplicate characters within films",
+                  "    pm.test(\"No duplicate characters per film\", function () {",
+                  "        films.forEach(film => {",
+                  "            const unique = new Set(film.characters);",
+                  "",
+                  "            pm.expect(unique.size, film.title)",
+                  "                .to.eql(film.characters.length);",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 9. Detect duplicate films within people",
+                  "    pm.test(\"No duplicate films per person\", function () {",
+                  "        people.forEach(person => {",
+                  "            const unique = new Set(person.films);",
+                  "",
+                  "            pm.expect(unique.size, person.name)",
+                  "                .to.eql(person.films.length);",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 10. Film to character consistency",
+                  "    pm.test(\"Film-to-character relationships are consistent\",",
+                  "        function () {",
+                  "",
+                  "        films.forEach(film => {",
+                  "            film.characters.forEach(url => {",
+                  "",
+                  "                const person = peopleMap.get(url);",
+                  "",
+                  "                pm.expect(person, url).to.exist;",
+                  "",
+                  "                pm.expect(",
+                  "                    person.films,",
+                  "                    `${person.name} missing ${film.title}`",
+                  "                ).to.include(film.url);",
+                  "            });",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 11. Character to film consistency",
+                  "    pm.test(\"Character-to-film relationships are consistent\",",
+                  "        function () {",
+                  "",
+                  "        people.forEach(person => {",
+                  "            person.films.forEach(url => {",
+                  "",
+                  "                const film = filmsMap.get(url);",
+                  "",
+                  "                pm.expect(film, url).to.exist;",
+                  "",
+                  "                pm.expect(",
+                  "                    film.characters,",
+                  "                    `${film.title} missing ${person.name}`",
+                  "                ).to.include(person.url);",
+                  "            });",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // Diagnostic information",
+                  "    console.log(\"Total films:\", films.length);",
+                  "    console.log(\"Total people:\", people.length);",
+                  "",
+                  "    console.log(",
+                  "        \"Total character references:\",",
+                  "        films.reduce((sum, film) =>",
+                  "            sum + film.characters.length, 0)",
+                  "    );",
+                  "",
+                  "    console.log(",
+                  "        \"Total film references:\",",
+                  "        people.reduce((sum, person) =>",
+                  "            sum + person.films.length, 0)",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/films",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "films"
+              ]
+            },
+            "description": "TC-18 - Validate Film-Character Relationships\n\nObjective:  \nVerify referential integrity and consistency  \nbetween the Films and People API endpoints.\n\nTest Type: Data Integrity Testing  \nTest Technique: Cross-Endpoint Validation  \nPriority: High  \nMethod: GET  \nEndpoint: {{baseUrl}}/films  \nSecondary Endpoint: {{baseUrl}}/people  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n- Both endpoints are accessible.\n    \n\nExecution Steps:\n\n1. Retrieve all films.\n    \n2. Automatically retrieve all people.\n    \n3. Extract character references from each film.\n    \n4. Extract film references from each person.\n    \n5. Verify relationships in both directions.\n    \n6. Identify missing or duplicate references.\n    \n\nExpected Results:\n\n- Both endpoints return HTTP 200 OK.\n    \n- Both responses contain non-empty JSON arrays.\n    \n- Every character reference points to an existing person.\n    \n- Every film reference points to an existing film.\n    \n- No duplicate character references exist within a film.\n    \n- No duplicate film references exist within a person.\n    \n- Film and character relationships are consistent  \n    in both directions.\n    \n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5 - Species",
+      "item": [
+        {
+          "name": "TC-19 - Get Species by Valid ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-19 - Get Species by Valid ID",
+                  "",
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "const speciesId = pm.collectionVariables.get(\"validSpeciesId\");",
+                  "",
+                  "let species;",
+                  "",
+                  "// 1. HTTP status",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// 2. Response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Content-Type",
+                  "pm.test(\"Content-Type is application/json\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\"))",
+                  "        .to.match(/^application\\/json\\s*(;|$)/i);",
+                  "});",
+                  "",
+                  "// 4. JSON format",
+                  "pm.test(\"Response is a valid JSON object\", function () {",
+                  "    species = pm.response.json();",
+                  "    pm.expect(species).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "// 5. Species name",
+                  "pm.test(\"Species name is Human\", function () {",
+                  "    pm.expect(species.name).to.eql(\"Human\");",
+                  "});",
+                  "",
+                  "// 6. Classification",
+                  "pm.test(\"Classification is mammal\", function () {",
+                  "    pm.expect(species.classification).to.eql(\"mammal\");",
+                  "});",
+                  "",
+                  "// 7. Designation",
+                  "pm.test(\"Designation is sentient\", function () {",
+                  "    pm.expect(species.designation).to.eql(\"sentient\");",
+                  "});",
+                  "",
+                  "// 8. Average height",
+                  "pm.test(\"Average height is 180\", function () {",
+                  "    pm.expect(species.average_height).to.eql(\"180\");",
+                  "});",
+                  "",
+                  "// 9. Average lifespan",
+                  "pm.test(\"Average lifespan is 120\", function () {",
+                  "    pm.expect(species.average_lifespan).to.eql(\"120\");",
+                  "});",
+                  "",
+                  "// 10. Language",
+                  "pm.test(\"Language is Galactic Basic\", function () {",
+                  "    pm.expect(species.language).to.eql(\"Galactic Basic\");",
+                  "});",
+                  "",
+                  "// 11. Homeworld",
+                  "pm.test(\"Homeworld references planet ID 9\", function () {",
+                  "    pm.expect(species.homeworld)",
+                  "        .to.eql(`${baseUrl}/planets/9`);",
+                  "});",
+                  "",
+                  "// 12. People array",
+                  "pm.test(\"People is a non-empty array\", function () {",
+                  "    pm.expect(species.people)",
+                  "        .to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "// 13. Films array",
+                  "pm.test(\"Films is a non-empty array\", function () {",
+                  "    pm.expect(species.films)",
+                  "        .to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "// 14. Species URL",
+                  "pm.test(\"Species URL matches requested ID\", function () {",
+                  "    pm.expect(species.url)",
+                  "        .to.eql(`${baseUrl}/species/${speciesId}`);",
+                  "});",
+                  "",
+                  "// 15. Required fields",
+                  "pm.test(\"All expected species fields are present\", function () {",
+                  "    pm.expect(species).to.include.all.keys(",
+                  "        \"name\",",
+                  "        \"classification\",",
+                  "        \"designation\",",
+                  "        \"average_height\",",
+                  "        \"skin_colors\",",
+                  "        \"hair_colors\",",
+                  "        \"eye_colors\",",
+                  "        \"average_lifespan\",",
+                  "        \"homeworld\",",
+                  "        \"language\",",
+                  "        \"people\",",
+                  "        \"films\",",
+                  "        \"created\",",
+                  "        \"edited\",",
+                  "        \"url\"",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/species/{{validSpeciesId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "species",
+                "{{validSpeciesId}}"
+              ]
+            },
+            "description": "TC-19 - Get Species by Valid ID\n\nObjective:  \nVerify that the API returns the correct species  \ninformation when a valid species ID is provided.\n\n**Observation:**  \nThe Human species resource contains only four  \ncharacter references, excluding known human  \ncharacters such as Luke Skywalker, Leia Organa  \nand Han Solo.\n\nTest Type: Positive Functional Testing  \nPriority: High  \nMethod: GET  \nEndpoint: {{baseUrl}}/species/{{validSpeciesId}}  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n- The validSpeciesId variable is set to 1.\n    \n\nTest Data:\n\n- Species ID: 1\n    \n- Species Name: Human\n    \n\nExpected Results:\n\n- HTTP status code is 200 OK.\n    \n- Response is valid JSON.\n    \n- Content-Type is application/json.\n    \n- Species name is Human.\n    \n- Classification is mammal.\n    \n- Designation is sentient.\n    \n- Average height is 180.\n    \n- Average lifespan is 120.\n    \n- Language is Galactic Basic.\n    \n- Homeworld references planet ID 9.\n    \n- People and films are arrays.\n    \n- Species URL matches the requested ID.\n    \n- Response time is below 2000 ms.  \n      \n      \n    \n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-20 - Get Species by Nonexistent ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-20 - Get Species by Nonexistent ID",
+                  "",
+                  "// 1. Validate HTTP status",
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "// 2. Validate response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Validate that no species resource is returned",
+                  "pm.test(\"No valid species resource is returned\", function () {",
+                  "    const body = pm.response.text().trim();",
+                  "",
+                  "    if (!body) return;",
+                  "",
+                  "    let data;",
+                  "",
+                  "    try {",
+                  "        data = JSON.parse(body);",
+                  "    } catch (error) {",
+                  "        pm.expect(body).to.match(",
+                  "            /404|not found|could not be found/i",
+                  "        );",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.expect(data).to.not.be.an(\"array\");",
+                  "",
+                  "    if (data && typeof data === \"object\") {",
+                  "        pm.expect(data).to.not.have.property(\"classification\");",
+                  "        pm.expect(data).to.not.have.property(\"designation\");",
+                  "        pm.expect(data).to.not.have.property(\"average_height\");",
+                  "        pm.expect(data).to.not.have.property(\"average_lifespan\");",
+                  "    }",
+                  "});",
+                  "",
+                  "// Diagnostic information",
+                  "console.log(\"Status code:\", pm.response.code);",
+                  "console.log(\"Content-Type:\",",
+                  "    pm.response.headers.get(\"Content-Type\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/species/{{nonexistentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "species",
+                "{{nonexistentId}}"
+              ]
+            },
+            "description": "TC-20 - Get Species by Nonexistent ID\n\nObjective:  \nVerify that the API correctly handles a request  \nfor a species that does not exist.\n\nTest Type: Negative Functional Testing  \nTest Technique: Equivalence Partitioning  \nPriority: Medium  \nMethod: GET  \nEndpoint: {{baseUrl}}/species/{{nonexistentId}}  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n- The nonexistentId variable is set to 999999.\n    \n\nExpected Results:\n\n- HTTP status code is 404 Not Found.\n    \n- No valid species resource is returned.\n    \n- Response time is below 2000 ms.\n    \n\nNote:  \nThe expected error status is based on previously  \nobserved behaviour for nonexistent resources.\n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-21 - Get All Species",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-21 - Get All Species",
+                  "",
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "let species;",
+                  "",
+                  "// 1. HTTP status",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// 2. Response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Content-Type",
+                  "pm.test(\"Content-Type is application/json\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\"))",
+                  "        .to.match(/^application\\/json\\s*(;|$)/i);",
+                  "});",
+                  "",
+                  "// 4. JSON format",
+                  "pm.test(\"Response is valid JSON\", function () {",
+                  "    species = pm.response.json();",
+                  "});",
+                  "",
+                  "// 5. Response structure",
+                  "pm.test(\"Response is a non-empty array\", function () {",
+                  "    pm.expect(species).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "if (Array.isArray(species) && species.length > 0) {",
+                  "",
+                  "    // 6. Required fields",
+                  "    pm.test(\"All species contain required fields\", function () {",
+                  "        species.forEach((item, index) => {",
+                  "            pm.expect(item, `Record ${index}`)",
+                  "                .to.include.all.keys(",
+                  "                    \"name\", \"classification\",",
+                  "                    \"designation\", \"average_height\",",
+                  "                    \"skin_colors\", \"hair_colors\",",
+                  "                    \"eye_colors\", \"average_lifespan\",",
+                  "                    \"homeworld\", \"language\",",
+                  "                    \"people\", \"films\", \"created\",",
+                  "                    \"edited\", \"url\"",
+                  "                );",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 7. Species names",
+                  "    pm.test(\"All species names are populated\", function () {",
+                  "        species.forEach(item => {",
+                  "            pm.expect(item.name).to.be.a(\"string\");",
+                  "            pm.expect(item.name.trim()).to.not.be.empty;",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 8. Average height",
+                  "    pm.test(\"Average height values are valid\", function () {",
+                  "        species.forEach(item => {",
+                  "            pm.expect(item.average_height, item.name)",
+                  "                .to.be.a(\"string\")",
+                  "                .and.match(/^(\\d+|unknown|n\\/a)$/);",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 9. Average lifespan",
+                  "    pm.test(\"Average lifespan values are valid\", function () {",
+                  "        species.forEach(item => {",
+                  "            pm.expect(item.average_lifespan, item.name)",
+                  "                .to.be.a(\"string\")",
+                  "                .and.match(/^(\\d+|unknown|indefinite)$/);",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 10. Nullable homeworld validation",
+                  "    pm.test(\"Homeworld is a valid planet URL or null\", function () {",
+                  "        const prefix = `${baseUrl}/planets/`;",
+                  "",
+                  "        species.forEach(item => {",
+                  "            if (item.homeworld !== null) {",
+                  "",
+                  "                pm.expect(item.homeworld, item.name)",
+                  "                    .to.be.a(\"string\");",
+                  "",
+                  "                pm.expect(",
+                  "                    item.homeworld.startsWith(prefix),",
+                  "                    item.name",
+                  "                ).to.be.true;",
+                  "",
+                  "                pm.expect(",
+                  "                    item.homeworld.slice(prefix.length),",
+                  "                    item.name",
+                  "                ).to.match(/^[1-9]\\d*$/);",
+                  "            }",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 11. Species URL format",
+                  "    pm.test(\"All species URLs are valid\", function () {",
+                  "        const prefix = `${baseUrl}/species/`;",
+                  "",
+                  "        species.forEach(item => {",
+                  "            pm.expect(item.url).to.be.a(\"string\");",
+                  "",
+                  "            pm.expect(item.url.startsWith(prefix), item.name)",
+                  "                .to.be.true;",
+                  "",
+                  "            pm.expect(item.url.slice(prefix.length), item.name)",
+                  "                .to.match(/^[1-9]\\d*$/);",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 12. Duplicate detection",
+                  "    pm.test(\"All species URLs are unique\", function () {",
+                  "        const urls = species.map(item => item.url);",
+                  "",
+                  "        pm.expect(new Set(urls).size).to.eql(urls.length);",
+                  "    });",
+                  "",
+                  "    // 13. People arrays",
+                  "    pm.test(\"All people fields are arrays\", function () {",
+                  "        species.forEach(item => {",
+                  "            pm.expect(item.people, item.name).to.be.an(\"array\");",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 14. Films arrays",
+                  "    pm.test(\"All films fields are arrays\", function () {",
+                  "        species.forEach(item => {",
+                  "            pm.expect(item.films, item.name).to.be.an(\"array\");",
+                  "        });",
+                  "    });",
+                  "",
+                  "    // 15. Known species validation",
+                  "    pm.test(\"Species ID 1 is Human\", function () {",
+                  "        const human = species.find(item =>",
+                  "            item.url === `${baseUrl}/species/1`",
+                  "        );",
+                  "",
+                  "        pm.expect(human).to.exist;",
+                  "        pm.expect(human.name).to.eql(\"Human\");",
+                  "    });",
+                  "",
+                  "    // Diagnostic information",
+                  "    console.log(\"Total species:\", species.length);",
+                  "",
+                  "    console.log(\"Species without homeworld:\",",
+                  "        species.filter(item =>",
+                  "            item.homeworld === null",
+                  "        ).map(item => item.name)",
+                  "    );",
+                  "",
+                  "    console.log(\"Unknown lifespan:\",",
+                  "        species.filter(item =>",
+                  "            item.average_lifespan === \"unknown\"",
+                  "        ).length",
+                  "    );",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/species",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "species"
+              ]
+            },
+            "description": "TC-21 - Get All Species\n\nObjective:  \nVerify that the API returns a non-empty collection  \nof species with consistent data structures,  \nvalid resource identifiers and correctly handled  \nnullable fields.\n\nTest Type: Positive Functional Testing  \nPriority: High  \nMethod: GET  \nEndpoint: {{baseUrl}}/species  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n- The responseTimeLimit variable is configured.\n    \n\nExpected Results:\n\n- HTTP status code is 200 OK.\n    \n- Content-Type is application/json.\n    \n- Response is valid JSON.\n    \n- Response contains a non-empty array.\n    \n- All species contain the expected fields.\n    \n- Species names are populated.\n    \n- Species URLs are valid and unique.\n    \n- Average height is numeric, unknown or n/a.\n    \n- Average lifespan is numeric, unknown or indefinite.\n    \n- Homeworld is a valid planet URL or null.\n    \n- People and films are arrays.\n    \n- Human species exists with ID 1.\n    \n- Response time is below 2000 ms.\n    \n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6 - Vehicles",
+      "item": [
+        {
+          "name": "TC-22 - Get Vehicle by Valid ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// TC-22 - Get Vehicle by Valid ID",
+                  "",
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "const vehicleId = pm.collectionVariables.get(\"validVehicleId\");",
+                  "",
+                  "let vehicle;",
+                  "",
+                  "// 1. HTTP status",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// 2. Response time",
+                  "pm.test(\"Response time is within the limit\", function () {",
+                  "    const limit = Number(",
+                  "        pm.collectionVariables.get(\"responseTimeLimit\")",
+                  "    );",
+                  "",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "// 3. Content-Type",
+                  "pm.test(\"Content-Type is application/json\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\"))",
+                  "        .to.match(/^application\\/json\\s*(;|$)/i);",
+                  "});",
+                  "",
+                  "// 4. JSON format",
+                  "pm.test(\"Response is a valid JSON object\", function () {",
+                  "    vehicle = pm.response.json();",
+                  "    pm.expect(vehicle).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "// 5. Vehicle name",
+                  "pm.test(\"Vehicle name is Sand Crawler\", function () {",
+                  "    pm.expect(vehicle.name).to.eql(\"Sand Crawler\");",
+                  "});",
+                  "",
+                  "// 6. Model",
+                  "pm.test(\"Model is Digger Crawler\", function () {",
+                  "    pm.expect(vehicle.model).to.eql(\"Digger Crawler\");",
+                  "});",
+                  "",
+                  "// 7. Manufacturer",
+                  "pm.test(\"Manufacturer is correct\", function () {",
+                  "    pm.expect(vehicle.manufacturer)",
+                  "        .to.eql(\"Corellia Mining Corporation\");",
+                  "});",
+                  "",
+                  "// 8. Cost",
+                  "pm.test(\"Vehicle cost is 150000 credits\", function () {",
+                  "    pm.expect(vehicle.cost_in_credits).to.eql(\"150000\");",
+                  "});",
+                  "",
+                  "// 9. Length",
+                  "pm.test(\"Vehicle length is 36.8 metres\", function () {",
+                  "    pm.expect(vehicle.length).to.be.a(\"string\");",
+                  "    pm.expect(vehicle.length.trim()).to.eql(\"36.8\");",
+                  "});",
+                  "",
+                  "// 10. Crew",
+                  "pm.test(\"Crew capacity is 46\", function () {",
+                  "    pm.expect(vehicle.crew).to.eql(\"46\");",
+                  "});",
+                  "",
+                  "// 11. Passengers",
+                  "pm.test(\"Passenger capacity is 30\", function () {",
+                  "    pm.expect(vehicle.passengers).to.eql(\"30\");",
+                  "});",
+                  "",
+                  "// 12. Cargo capacity",
+                  "pm.test(\"Cargo capacity is 50000\", function () {",
+                  "    pm.expect(vehicle.cargo_capacity).to.eql(\"50000\");",
+                  "});",
+                  "",
+                  "// 13. Vehicle class",
+                  "pm.test(\"Vehicle class is wheeled\", function () {",
+                  "    pm.expect(vehicle.vehicle_class).to.eql(\"wheeled\");",
+                  "});",
+                  "",
+                  "// 14. Relationship arrays",
+                  "pm.test(\"Pilots and films are arrays\", function () {",
+                  "    pm.expect(vehicle.pilots).to.be.an(\"array\");",
+                  "    pm.expect(vehicle.films).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "// 15. Vehicle URL",
+                  "pm.test(\"Vehicle URL matches requested ID\", function () {",
+                  "    pm.expect(vehicle.url)",
+                  "        .to.eql(`${baseUrl}/vehicles/${vehicleId}`);",
+                  "});",
+                  "",
+                  "// Data quality observation",
+                  "if (typeof vehicle?.length === \"string\" &&",
+                  "    vehicle.length !== vehicle.length.trim()) {",
+                  "",
+                  "    console.warn(",
+                  "        \"Data quality observation: Unexpected whitespace\",",
+                  "        JSON.stringify(vehicle.length)",
+                  "    );",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/vehicles/{{validVehicleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vehicles",
+                "{{validVehicleId}}"
+              ]
+            },
+            "description": "TC-22 - Get Vehicle by Valid ID\n\nObjective:  \nVerify that the API returns the correct vehicle  \ninformation for an existing vehicle ID.\n\nTest Type: Positive Functional Testing  \nPriority: High  \nMethod: GET  \nEndpoint: {{baseUrl}}/vehicles/{{validVehicleId}}  \nAuthentication: No Auth\n\nPreconditions:\n\n- The baseUrl collection variable is configured.\n    \n- The validVehicleId variable is set to 4.\n    \n\nTest Data:\n\n- Vehicle ID: 4\n    \n- Vehicle Name: Sand Crawler\n    \n\nExecution Steps:\n\n1. Send a GET request with a valid vehicle ID.\n    \n2. Verify the HTTP status code.\n    \n3. Validate response headers and JSON structure.\n    \n4. Verify vehicle attributes.\n    \n5. Validate related resource arrays.\n    \n6. Check the response time.\n    \n\nExpected Results:\n\n- HTTP status code is 200 OK.\n    \n- Content-Type is application/json.\n    \n- Response is valid JSON.\n    \n- Vehicle name is Sand Crawler.\n    \n- Model is Digger Crawler.\n    \n- Manufacturer is Corellia Mining Corporation.\n    \n- Cost is 150000 credits.\n    \n- Length represents 36.8 metres.\n    \n- Crew capacity is 46.\n    \n- Passenger capacity is 30.\n    \n- Cargo capacity is 50000.\n    \n- Vehicle class is wheeled.\n    \n- Pilots and films are arrays.\n    \n- Vehicle URL matches the requested ID.\n    \n- Response time is below 2000 ms.\n    \n\nReference:  \n[https://swapi.info/documentation](https://swapi.info/documentation)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-23 - Get Vehicle by Nonexistent ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within the project limit\", function () {",
+                  "    const limit = Number(pm.collectionVariables.get(\"responseTimeLimit\"));",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "pm.test(\"No vehicle record is returned\", function () {",
+                  "    const body = pm.response.text().trim();",
+                  "    if (!body) return;",
+                  "",
+                  "    let data;",
+                  "    try {",
+                  "        data = JSON.parse(body);",
+                  "    } catch {",
+                  "        pm.expect(body).to.match(/404|not found|could not be found/i);",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.expect(data).to.be.an(\"object\");",
+                  "    for (const field of [\"vehicle_class\", \"manufacturer\", \"pilots\"]) {",
+                  "        pm.expect(data).to.not.have.property(field);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/vehicles/{{nonexistentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vehicles",
+                "{{nonexistentId}}"
+              ]
+            },
+            "description": "Verify that requesting vehicle ID 999999 returns HTTP 404 and no  \nvehicle record.\n\nThe 404 expectation is based on the behavior observed  \nfor other missing SWAPI resources.\n\nProject response time benchmark: below 2000 ms."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-24 - Get All Vehicles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within the project limit\", function () {",
+                  "    const limit = Number(pm.collectionVariables.get(\"responseTimeLimit\"));",
+                  "    pm.expect(limit, \"Configure responseTimeLimit\").to.be.above(0);",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "pm.test(\"Content-Type is application/json\", function () {",
+                  "    const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                  "    pm.expect(contentType).to.match(/^application\\/json\\s*(;|$)/i);",
+                  "});",
+                  "",
+                  "let vehicles;",
+                  "",
+                  "pm.test(\"Response is a non-empty JSON array\", function () {",
+                  "    vehicles = pm.response.json();",
+                  "    pm.expect(vehicles).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "if (Array.isArray(vehicles) && vehicles.length > 0) {",
+                  "    const prefix = `${pm.collectionVariables.get(\"baseUrl\")}/vehicles/`;",
+                  "",
+                  "    pm.test(\"Vehicle names, models and classes are populated\", function () {",
+                  "        vehicles.forEach((vehicle, index) => {",
+                  "            for (const field of [\"name\", \"model\", \"vehicle_class\"]) {",
+                  "                const label = `Vehicle ${index + 1} — ${field}`;",
+                  "                pm.expect(vehicle[field], label).to.be.a(\"string\");",
+                  "                pm.expect(vehicle[field].trim(), label).to.not.be.empty;",
+                  "            }",
+                  "        });",
+                  "    });",
+                  "",
+                  "    pm.test(\"Vehicle URLs are valid and unique\", function () {",
+                  "        const urls = vehicles.map(vehicle => {",
+                  "            pm.expect(vehicle.url, vehicle.name).to.be.a(\"string\");",
+                  "            pm.expect(vehicle.url.startsWith(prefix), vehicle.name).to.be.true;",
+                  "            pm.expect(vehicle.url.slice(prefix.length), vehicle.name)",
+                  "                .to.match(/^[1-9]\\d*$/);",
+                  "            return vehicle.url;",
+                  "        });",
+                  "",
+                  "        pm.expect(new Set(urls).size).to.eql(urls.length);",
+                  "    });",
+                  "",
+                  "    pm.test(\"Pilots and films are arrays for every vehicle\", function () {",
+                  "        vehicles.forEach(vehicle => {",
+                  "            pm.expect(vehicle.pilots, `${vehicle.name} — pilots`).to.be.an(\"array\");",
+                  "            pm.expect(vehicle.films, `${vehicle.name} — films`).to.be.an(\"array\");",
+                  "        });",
+                  "    });",
+                  "",
+                  "    pm.test(\"Vehicle lengths are numeric strings or unknown\", function () {",
+                  "        vehicles.forEach(vehicle => {",
+                  "            pm.expect(vehicle.length, vehicle.name).to.be.a(\"string\");",
+                  "            const length = vehicle.length.trim();",
+                  "",
+                  "            if (length !== vehicle.length) {",
+                  "                console.warn(vehicle.name, \"Raw length:\", JSON.stringify(vehicle.length));",
+                  "            }",
+                  "",
+                  "            pm.expect(length, vehicle.name).to.match(/^(?:\\d+(?:\\.\\d+)?|unknown)$/);",
+                  "        });",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/vehicles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vehicles"
+              ]
+            },
+            "description": "TC-24 - Get All Vehicles\n\nVerify that GET /vehicles returns HTTP 200 and a non-empty JSON array.  \nEach record has a populated name, model and class, a valid and unique  \nvehicle URL, and arrays for pilots and films.\n\nLength is a numeric string or \"unknown\" after trimming. Log any  \nsurrounding whitespace as a data quality observation.\n\nResponse time must be below the configured project benchmark."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-25 - Get Starship by Valid ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "const starshipId = pm.collectionVariables.get(\"validStarshipId\");",
+                  "let starship;",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within the project limit\", function () {",
+                  "    const limit = Number(pm.collectionVariables.get(\"responseTimeLimit\"));",
+                  "    pm.expect(limit, \"Configure responseTimeLimit\").to.be.above(0);",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "pm.test(\"Content-Type is application/json\", function () {",
+                  "    const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                  "    pm.expect(contentType).to.match(/^application\\/json\\s*(;|$)/i);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is a JSON object\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an(\"object\");",
+                  "    starship = body;",
+                  "});",
+                  "",
+                  "if (starship) {",
+                  "    pm.test(\"Name and class match the CR90 corvette\", function () {",
+                  "        pm.expect(starship.name).to.eql(\"CR90 corvette\");",
+                  "        pm.expect(starship.starship_class).to.eql(\"corvette\");",
+                  "    });",
+                  "",
+                  "    pm.test(\"Crew range is the string 30-165\", function () {",
+                  "        pm.expect(starship.crew).to.eql(\"30-165\");",
+                  "    });",
+                  "",
+                  "    pm.test(\"Hyperdrive rating is the string 2.0\", function () {",
+                  "        pm.expect(starship.hyperdrive_rating).to.eql(\"2.0\");",
+                  "    });",
+                  "",
+                  "    pm.test(\"Pilots and films are arrays\", function () {",
+                  "        pm.expect(starship.pilots).to.be.an(\"array\");",
+                  "        pm.expect(starship.films).to.be.an(\"array\");",
+                  "    });",
+                  "",
+                  "    pm.test(\"Starship URL matches the requested ID\", function () {",
+                  "        pm.expect(starship.url).to.eql(`${baseUrl}/starships/${starshipId}`);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/starships/{{validStarshipId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "starships",
+                "{{validStarshipId}}"
+              ]
+            },
+            "description": "TC-25 - Get Starship by Valid ID\n\nVerify that starship ID 2 returns the CR90 corvette.\n\nExpected results\n\n- HTTP 200 with a JSON object and an application/json Content-Type.\n    \n- Name is CR90 corvette and starship class is corvette.\n    \n- Crew range is \"30-165\" and hyperdrive rating is \"2.0\".\n    \n- Pilots and films are arrays. An empty pilots array is accepted.\n    \n- The resource URL matches the requested ID.\n    \n- Response time is below the configured project benchmark."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-26 - Get Starship by Nonexistent ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within the project limit\", function () {",
+                  "    const limit = Number(pm.collectionVariables.get(\"responseTimeLimit\"));",
+                  "    pm.expect(limit, \"Configure responseTimeLimit\").to.be.above(0);",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains no starship record\", function () {",
+                  "    const body = pm.response.text().trim();",
+                  "    if (!body) return;",
+                  "",
+                  "    let data;",
+                  "    try {",
+                  "        data = JSON.parse(body);",
+                  "    } catch {",
+                  "        pm.expect(body).to.match(/404|not found|could not be found/i);",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.expect(data).to.be.an(\"object\");",
+                  "    for (const field of [\"starship_class\", \"hyperdrive_rating\", \"pilots\"]) {",
+                  "        pm.expect(data).to.not.have.property(field);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/starships/{{nonexistentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "starships",
+                "{{nonexistentId}}"
+              ]
+            },
+            "description": "Verify that requesting starship ID 999999 returns HTTP 404 and no  \nstarship record. The expected status is based on previous SWAPI  \ntests for nonexistent resources.\n\nResponse time must be below the configured project benchmark."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "7 - Starships",
+      "item": [
+        {
+          "name": "TC-27 - Get All Starships",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "let starships;",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is within the project limit\", function () {",
+                  "    const limit = Number(pm.collectionVariables.get(\"responseTimeLimit\"));",
+                  "    pm.expect(limit, \"Configure responseTimeLimit\").to.be.above(0);",
+                  "    pm.expect(pm.response.responseTime).to.be.below(limit);",
+                  "});",
+                  "",
+                  "pm.test(\"Content-Type is application/json\", function () {",
+                  "    const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                  "    pm.expect(contentType).to.match(/^application\\/json\\s*(;|$)/i);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is a non-empty JSON array\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an(\"array\").that.is.not.empty;",
+                  "    starships = body;",
+                  "});",
+                  "",
+                  "if (starships) {",
+                  "    pm.test(\"Names, models and classes are populated\", function () {",
+                  "        starships.forEach((ship, index) => {",
+                  "            for (const field of [\"name\", \"model\", \"starship_class\"]) {",
+                  "                const label = `Record ${index + 1} — ${field}`;",
+                  "                pm.expect(ship[field], label).to.be.a(\"string\");",
+                  "                pm.expect(ship[field].trim(), label).to.not.be.empty;",
+                  "            }",
+                  "        });",
+                  "    });",
+                  "",
+                  "    pm.test(\"Starship URLs are valid and unique\", function () {",
+                  "        const prefix = `${baseUrl}/starships/`;",
+                  "        const urls = starships.map(ship => {",
+                  "            pm.expect(ship.url, ship.name).to.be.a(\"string\");",
+                  "            pm.expect(ship.url.startsWith(prefix), ship.name).to.be.true;",
+                  "            pm.expect(ship.url.slice(prefix.length), ship.name)",
+                  "                .to.match(/^[1-9]\\d*$/);",
+                  "            return ship.url;",
+                  "        });",
+                  "",
+                  "        pm.expect(new Set(urls).size).to.eql(urls.length);",
+                  "    });",
+                  "",
+                  "    pm.test(\"Pilots and films are arrays\", function () {",
+                  "        starships.forEach(ship => {",
+                  "            pm.expect(ship.pilots, `${ship.name} — pilots`).to.be.an(\"array\");",
+                  "            pm.expect(ship.films, `${ship.name} — films`).to.be.an(\"array\");",
+                  "        });",
+                  "    });",
+                  "",
+                  "    pm.test(\"Crew and hyperdrive rating are non-empty strings\", function () {",
+                  "        starships.forEach(ship => {",
+                  "            for (const field of [\"crew\", \"hyperdrive_rating\"]) {",
+                  "                const label = `${ship.name} — ${field}`;",
+                  "                pm.expect(ship[field], label).to.be.a(\"string\");",
+                  "                pm.expect(ship[field].trim(), label).to.not.be.empty;",
+                  "            }",
+                  "        });",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/starships",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "starships"
+              ]
+            },
+            "description": "Verify that GET /starships returns HTTP 200 and a non-empty JSON array.\n\nEvery starship should have a populated name, model and class, a valid  \nand unique resource URL, and arrays for pilots and films.\n\nCrew and hyperdrive rating should be non-empty strings. For example,  \nthe CR90 corvette has a crew range of \"30-165\".\n\nThe response time should be below the configured project benchmark."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "8 - Data Integrity",
+      "item": [
+        {
+          "name": "TC-28 - Validate Vehicle-Film Relationship",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "const vehicleId = pm.collectionVariables.get(\"validVehicleId\");",
+                  "const filmId = pm.collectionVariables.get(\"validFilmId\");",
+                  "const vehicleUrl = `${baseUrl}/vehicles/${vehicleId}`;",
+                  "const filmUrl = `${baseUrl}/films/${filmId}`;",
+                  "let linkedFilmUrl;",
+                  "",
+                  "pm.test(\"Vehicle endpoint returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Vehicle is the Sand Crawler and references A New Hope\", function () {",
+                  "    const vehicle = pm.response.json();",
+                  "",
+                  "    pm.expect(vehicle.name).to.eql(\"Sand Crawler\");",
+                  "    pm.expect(vehicle.url).to.eql(vehicleUrl);",
+                  "    pm.expect(vehicle.films).to.be.an(\"array\");",
+                  "    pm.expect(vehicle.films).to.include(filmUrl);",
+                  "",
+                  "    linkedFilmUrl = vehicle.films.find(url => url === filmUrl);",
+                  "});",
+                  "",
+                  "if (linkedFilmUrl) {",
+                  "    pm.sendRequest({ url: linkedFilmUrl, method: \"GET\" }, function (error, response) {",
+                  "        pm.test(\"Linked film request returns 200\", function () {",
+                  "            pm.expect(error).to.not.exist;",
+                  "            pm.expect(response).to.exist;",
+                  "            pm.expect(response.code).to.eql(200);",
+                  "        });",
+                  "",
+                  "        if (!error && response && response.code === 200) {",
+                  "            pm.test(\"A New Hope links back to the Sand Crawler\", function () {",
+                  "                const film = response.json();",
+                  "",
+                  "                pm.expect(film.title).to.eql(\"A New Hope\");",
+                  "                pm.expect(film.url).to.eql(filmUrl);",
+                  "                pm.expect(film.vehicles).to.be.an(\"array\");",
+                  "                pm.expect(film.vehicles).to.include(vehicleUrl);",
+                  "            });",
+                  "        }",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/vehicles/{{validVehicleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vehicles",
+                "{{validVehicleId}}"
+              ]
+            },
+            "description": "Verify that the Sand Crawler and A New Hope reference each other.\n\nThe vehicle request returns HTTP 200 and its films array contains  \nthe URL for film ID 1. Follow that reference and verify that the  \nfilm returns HTTP 200 and lists the Sand Crawler in its vehicles array.\n\nScope: this test validates one known vehicle–film relationship."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-29 - Verify People List and Detail Consistency",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "const personId = pm.collectionVariables.get(\"validPersonId\");",
+                  "const personUrl = `${baseUrl}/people/${personId}`;",
+                  "let listPerson;",
+                  "",
+                  "pm.test(\"People list returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"List contains exactly one record for the configured ID\", function () {",
+                  "    pm.expect(personId, \"Configure validPersonId\").to.exist;",
+                  "",
+                  "    const people = pm.response.json();",
+                  "    pm.expect(people).to.be.an(\"array\");",
+                  "",
+                  "    const matches = people.filter(person => person.url === personUrl);",
+                  "    pm.expect(matches, personUrl).to.have.lengthOf(1);",
+                  "    listPerson = matches[0];",
+                  "});",
+                  "",
+                  "if (listPerson) {",
+                  "    pm.sendRequest({ url: personUrl, method: \"GET\" }, function (error, response) {",
+                  "        pm.test(\"Person detail request returns 200\", function () {",
+                  "            pm.expect(error).to.not.exist;",
+                  "            pm.expect(response).to.exist;",
+                  "            pm.expect(response.code).to.eql(200);",
+                  "        });",
+                  "",
+                  "        if (!error && response && response.code === 200) {",
+                  "            pm.test(\"List and detail agree on person attributes\", function () {",
+                  "                const detail = response.json();",
+                  "                pm.expect(detail).to.be.an(\"object\");",
+                  "",
+                  "                for (const field of [\"url\", \"name\", \"height\", \"mass\", \"homeworld\"]) {",
+                  "                    pm.expect(listPerson[field], `List ${field}`).to.be.a(\"string\");",
+                  "                    pm.expect(detail[field], `Detail ${field}`).to.eql(listPerson[field]);",
+                  "                }",
+                  "            });",
+                  "",
+                  "            pm.test(\"List and detail contain the same film references\", function () {",
+                  "                const detail = response.json();",
+                  "                pm.expect(listPerson.films).to.be.an(\"array\");",
+                  "                pm.expect(detail.films).to.be.an(\"array\");",
+                  "",
+                  "                pm.expect([...detail.films].sort())",
+                  "                    .to.eql([...listPerson.films].sort());",
+                  "            });",
+                  "        }",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/people",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "people"
+              ]
+            },
+            "description": "Verify that the People list and individual person endpoint return  \nconsistent data for the configured person ID.\n\nThe list returns HTTP 200 and contains exactly one record with the  \nexpected URL. The detail endpoint returns HTTP 200. Both records  \nagree on the URL, name, height, mass, homeworld and film references.\n\nFilm reference order is ignored. The test covers one person."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-30 - Validate Starship-Film References",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "const starshipId = pm.collectionVariables.get(\"validStarshipId\");",
+                  "const starshipUrl = `${baseUrl}/starships/${starshipId}`;",
+                  "const filmPrefix = `${baseUrl}/films/`;",
+                  "let filmUrls = [];",
+                  "",
+                  "pm.test(\"Starship endpoint returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Starship has valid, unique film references\", function () {",
+                  "    const starship = pm.response.json();",
+                  "",
+                  "    pm.expect(starship.url).to.eql(starshipUrl);",
+                  "    pm.expect(starship.films).to.be.an(\"array\").that.is.not.empty;",
+                  "",
+                  "    for (const url of starship.films) {",
+                  "        pm.expect(url).to.be.a(\"string\");",
+                  "        pm.expect(url.startsWith(filmPrefix), url).to.be.true;",
+                  "        pm.expect(url.slice(filmPrefix.length), url).to.match(/^[1-9]\\d*$/);",
+                  "    }",
+                  "",
+                  "    pm.expect(new Set(starship.films).size).to.eql(starship.films.length);",
+                  "    filmUrls = starship.films;",
+                  "});",
+                  "",
+                  "for (const filmUrl of filmUrls) {",
+                  "    const filmId = filmUrl.slice(filmPrefix.length);",
+                  "",
+                  "    pm.sendRequest({ url: filmUrl, method: \"GET\" }, function (error, response) {",
+                  "        pm.test(`Film ${filmId} resolves and links back to the starship`, function () {",
+                  "            pm.expect(error).to.not.exist;",
+                  "            pm.expect(response).to.exist;",
+                  "            pm.expect(response.code).to.eql(200);",
+                  "",
+                  "            const film = response.json();",
+                  "            pm.expect(film.url).to.eql(filmUrl);",
+                  "            pm.expect(film.starships).to.be.an(\"array\");",
+                  "            pm.expect(film.starships, film.title).to.include(starshipUrl);",
+                  "        });",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/starships/{{validStarshipId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "starships",
+                "{{validStarshipId}}"
+              ]
+            },
+            "description": "Verify that every film listed on the CR90 corvette resolves to an  \nexisting film and that each film lists the starship in its starships array.\n\nThe starship request should return HTTP 200 and a non-empty films array  \nwith unique SWAPI film URLs. Each linked film should return HTTP 200,  \nidentify itself with the requested URL, and link back to the starship."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-31 - Validate Species-Homeworld Reference",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "const expectedHomeworldUrl = `${baseUrl}/planets/9`;",
+                  "let homeworldUrl;",
+                  "",
+                  "pm.test(\"Species endpoint returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Human species references planet ID 9\", function () {",
+                  "    const species = pm.response.json();",
+                  "",
+                  "    pm.expect(species.name).to.eql(\"Human\");",
+                  "    pm.expect(species.homeworld).to.eql(expectedHomeworldUrl);",
+                  "",
+                  "    homeworldUrl = species.homeworld;",
+                  "});",
+                  "",
+                  "if (homeworldUrl) {",
+                  "    pm.sendRequest({ url: homeworldUrl, method: \"GET\" }, function (error, response) {",
+                  "        pm.test(\"Linked homeworld endpoint returns 200\", function () {",
+                  "            pm.expect(error).to.not.exist;",
+                  "            pm.expect(response).to.exist;",
+                  "            pm.expect(response.code).to.eql(200);",
+                  "        });",
+                  "",
+                  "        if (!error && response && response.code === 200) {",
+                  "            pm.test(\"Planet identifies itself with the linked URL\", function () {",
+                  "                const planet = response.json();",
+                  "",
+                  "                pm.expect(planet).to.be.an(\"object\");",
+                  "                pm.expect(planet.url).to.eql(homeworldUrl);",
+                  "                pm.expect(planet.name).to.be.a(\"string\");",
+                  "                pm.expect(planet.name.trim()).to.not.be.empty;",
+                  "            });",
+                  "        }",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/species/{{validSpeciesId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "species",
+                "{{validSpeciesId}}"
+              ]
+            },
+            "description": "Verify that the Human species links to an existing homeworld.\n\nThe species request returns HTTP 200 and a homeworld URL pointing  \nto planet ID 9. Follow that URL and verify that the planet returns  \nHTTP 200, has a populated name, and reports the same resource URL.\n\nThis test covers the Human species record."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "9 - Schema Validation",
+      "item": [
+        {
+          "name": "TC-32 - Validate Person Response Schema",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const url = { type: \"string\", format: \"uri\" };",
+                  "const urlArray = { type: \"array\", items: url };",
+                  "",
+                  "const properties = {",
+                  "    name: { type: \"string\", minLength: 1 },",
+                  "    height: { type: \"string\" },",
+                  "    mass: { type: \"string\" },",
+                  "    hair_color: { type: \"string\" },",
+                  "    skin_color: { type: \"string\" },",
+                  "    eye_color: { type: \"string\" },",
+                  "    birth_year: { type: \"string\" },",
+                  "    gender: { type: \"string\" },",
+                  "    homeworld: url,",
+                  "    films: urlArray,",
+                  "    species: urlArray,",
+                  "    vehicles: urlArray,",
+                  "    starships: urlArray,",
+                  "    created: { type: \"string\", format: \"date-time\" },",
+                  "    edited: { type: \"string\", format: \"date-time\" },",
+                  "    url",
+                  "};",
+                  "",
+                  "const personSchema = {",
+                  "    type: \"object\",",
+                  "    required: Object.keys(properties),",
+                  "    properties,",
+                  "    additionalProperties: true",
+                  "};",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response matches the Person schema\", function () {",
+                  "    pm.response.to.have.jsonSchema(personSchema);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/people/{{validPersonId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "people",
+                "{{validPersonId}}"
+              ]
+            },
+            "description": "Verify that the person detail endpoint returns HTTP 200 and a JSON  \nobject matching the project's Person response schema.\n\nRequired fields must be present. Height and mass are strings.  \nRelationship fields are arrays of URL strings and may be empty.  \nAdditional fields are allowed."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-33 - Validate Planets List Schema",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const url = { type: \"string\", format: \"uri\" };",
+                  "const urlArray = { type: \"array\", items: url };",
+                  "const numericStringOrUnknown = {",
+                  "    type: \"string\",",
+                  "    pattern: \"^(?:[0-9]+|unknown)$\"",
+                  "};",
+                  "",
+                  "const properties = {",
+                  "    name: { type: \"string\", minLength: 1 },",
+                  "    rotation_period: { type: \"string\" },",
+                  "    orbital_period: { type: \"string\" },",
+                  "    diameter: numericStringOrUnknown,",
+                  "    climate: { type: \"string\" },",
+                  "    gravity: { type: \"string\" },",
+                  "    terrain: { type: \"string\" },",
+                  "    surface_water: { type: \"string\" },",
+                  "    population: numericStringOrUnknown,",
+                  "    residents: urlArray,",
+                  "    films: urlArray,",
+                  "    created: { type: \"string\", format: \"date-time\" },",
+                  "    edited: { type: \"string\", format: \"date-time\" },",
+                  "    url",
+                  "};",
+                  "",
+                  "const planetsSchema = {",
+                  "    type: \"array\",",
+                  "    minItems: 1,",
+                  "    items: {",
+                  "        type: \"object\",",
+                  "        required: Object.keys(properties),",
+                  "        properties,",
+                  "        additionalProperties: true",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Every planet matches the schema\", function () {",
+                  "    pm.response.to.have.jsonSchema(planetsSchema);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/planets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "planets"
+              ]
+            },
+            "description": "Verify that GET /planets returns HTTP 200 and a non-empty JSON array.\n\nEvery planet must contain the required fields. Population and diameter  \nmust be strings containing digits or the value \"unknown\". Residents and  \nfilms must be arrays of URL strings and may be empty.\n\nThis test uses a project-defined schema. Additional fields are allowed."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-34 - Validate Films List Schema",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const url = { type: \"string\", format: \"uri\" };",
+                  "const urlArray = { type: \"array\", items: url };",
+                  "",
+                  "const properties = {",
+                  "    title: { type: \"string\", minLength: 1 },",
+                  "    episode_id: { type: \"integer\", minimum: 1 },",
+                  "    opening_crawl: { type: \"string\" },",
+                  "    director: { type: \"string\", minLength: 1 },",
+                  "    producer: { type: \"string\", minLength: 1 },",
+                  "    release_date: { type: \"string\", pattern: \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\" },",
+                  "    characters: urlArray,",
+                  "    planets: urlArray,",
+                  "    starships: urlArray,",
+                  "    vehicles: urlArray,",
+                  "    species: urlArray,",
+                  "    created: { type: \"string\", format: \"date-time\" },",
+                  "    edited: { type: \"string\", format: \"date-time\" },",
+                  "    url",
+                  "};",
+                  "",
+                  "const filmsSchema = {",
+                  "    type: \"array\",",
+                  "    minItems: 1,",
+                  "    items: {",
+                  "        type: \"object\",",
+                  "        required: Object.keys(properties),",
+                  "        properties,",
+                  "        additionalProperties: true",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Every film matches the schema\", function () {",
+                  "    pm.response.to.have.jsonSchema(filmsSchema);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/films",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "films"
+              ]
+            },
+            "description": "Verify that GET /films returns HTTP 200 and a non-empty JSON array.\n\nEvery film must contain the required fields. The episode ID must be  \na positive integer, and the release date must follow YYYY-MM-DD.  \nRelationship fields must be arrays of URL strings and may be empty.\n\nThis test uses a project-defined schema. Additional fields are allowed."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-35 - Validate Nullable Species Homeworld",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\");",
+                  "const planetPrefix = `${baseUrl}/planets/`;",
+                  "const escapedPrefix = planetPrefix.replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\");",
+                  "",
+                  "const speciesSchema = {",
+                  "    type: \"array\",",
+                  "    minItems: 1,",
+                  "    items: {",
+                  "        type: \"object\",",
+                  "        required: [\"homeworld\"],",
+                  "        properties: {",
+                  "            homeworld: {",
+                  "                anyOf: [",
+                  "                    { type: \"null\" },",
+                  "                    {",
+                  "                        type: \"string\",",
+                  "                        pattern: `^${escapedPrefix}[1-9][0-9]*$`",
+                  "                    }",
+                  "                ]",
+                  "            }",
+                  "        }",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Every species has a valid planet URL or null as its homeworld\", function () {",
+                  "    pm.response.to.have.jsonSchema(speciesSchema);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/species",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "species"
+              ]
+            },
+            "description": "Verify that GET /species returns HTTP 200 and a non-empty JSON array.\n\nEvery species must include a homeworld field. Its value may be  \nJSON null or a SWAPI planet URL ending in a positive integer ID.\n\nA missing field, the string \"null\", and an empty string should fail."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "",
+      "description": "Base URL of the Star Wars API"
+    },
+    {
+      "key": "validPersonId",
+      "value": "",
+      "description": "Existing person ID - Luke Skywalker"
+    },
+    {
+      "key": "nonexistentId",
+      "value": "",
+      "description": "Nonexistent resource ID for negative testing"
+    },
+    {
+      "key": "responseTimeLimit",
+      "value": "",
+      "description": "Maximum expected response time in milliseconds"
+    },
+    {
+      "key": "highestPersonId",
+      "value": "",
+      "description": "Highest existing person ID dynamically extracted from TC-03"
+    },
+    {
+      "key": "validPlanetId",
+      "value": "",
+      "description": "Existing planet ID - Tatooine"
+    },
+    {
+      "key": "validFilmId",
+      "value": "",
+      "description": "Valid film ID – A New Hope (Episode IV)"
+    },
+    {
+      "key": "validSpeciesId",
+      "value": "",
+      "description": "Existing species ID - Human"
+    },
+    {
+      "key": "validVehicleId",
+      "value": "",
+      "description": "Existing vehicle ID for the Sand Crawler"
+    },
+    {
+      "key": "validStarshipId",
+      "value": ""
+    }
+  ]
+}
