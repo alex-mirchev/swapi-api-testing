@@ -54,3 +54,9 @@ Aleksandar Mirchev
 QA Engineer
 
 [LinkedIn](https://www.linkedin.com/in/almirchev/)
+
+## Postman Collection
+
+[View the Postman collection](swapi.postman_collection.json)
+
+The latest full collection run reported 260 passing automated checks.
